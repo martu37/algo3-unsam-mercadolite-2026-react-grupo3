@@ -7,7 +7,7 @@ import { Logo } from '../ui/Logo'
 
 export const SIDEBAR_WIDTH = 240
 
-const SECCIONES = ['Productos', 'Carrito', 'Mis compras']
+const SECCIONES = ['Dashboard', 'Pendientes', 'Envíos', 'Transportistas']
 
 export function Sidebar() {
   
