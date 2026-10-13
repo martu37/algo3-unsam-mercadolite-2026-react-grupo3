@@ -1,9 +1,8 @@
 import Typography from '@mui/material/Typography'
+import OrderTable from '../components/table/OrderTable'
 
 export function PendingOrders() {
   return (
-    <Typography variant="h5" component="h1">
-      Pendientes
-    </Typography>
+    <OrderTable />
   )
 }
