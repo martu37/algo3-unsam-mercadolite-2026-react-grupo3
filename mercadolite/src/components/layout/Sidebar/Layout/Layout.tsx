@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box'
 import Toolbar from '@mui/material/Toolbar'
 import { Outlet } from 'react-router'
-import { Sidebar } from './Sidebar'
+import { Sidebar } from '../Sidebar'
 
 export function Layout() {
   return (

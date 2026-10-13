@@ -1,18 +1,18 @@
 import { Route, Routes } from 'react-router'
-import { Layout } from './components/layout/Layout'
+import { Layout } from './components/layout/Sidebar/Layout/Layout'
 import { Dashboard } from './pages/Dashboard'
-import { Pendientes } from './pages/Pendientes'
-import { Envios } from './pages/Envios'
-import { Transportistas } from './pages/Transportistas'
+import { PendingOrders } from './pages/PendingOrders'
+import { Shipments } from './pages/Shipments'
+import { Carriers } from './pages/Carriers'
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
-        <Route path="pendientes" element={<Pendientes />} />
-        <Route path="envios" element={<Envios />} />
-        <Route path="transportistas" element={<Transportistas />} />
+        <Route path="pendientes" element={<PendingOrders />} />
+        <Route path="envios" element={<Shipments />} />
+        <Route path="transportistas" element={<Carriers />} />
       </Route>
     </Routes>
   )
