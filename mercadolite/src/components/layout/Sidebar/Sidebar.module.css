@@ -1,0 +1,19 @@
+.drawer {
+  width: 240px;
+  flex-shrink: 0;
+}
+
+.drawer :global(.MuiDrawer-paper) {
+  width: 240px;
+  box-sizing: border-box;
+}
+
+.item {
+  border-radius: 4px;
+  margin: 0 8px;
+}
+
+.item:global(.active) {
+  background-color: #eef0ff;
+  color: #4f46e5;
+}

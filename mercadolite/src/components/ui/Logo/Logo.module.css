@@ -1,0 +1,11 @@
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.avatar {
+  width: 50px;
+  font-size: 1.5rem;
+  background-color: #1e88e5;
+}
