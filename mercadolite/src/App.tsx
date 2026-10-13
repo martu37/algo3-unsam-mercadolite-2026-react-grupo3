@@ -1,8 +1,9 @@
-import './App.css'
-import { Layout } from './components/layout/Layout'
+import SearchBar from './components/ui/SearchBar';
 
-function App() {
-  return <Layout />
+export default function App() {
+  return (
+    <div style={{ padding: '50px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <SearchBar />
+    </div>
+  );
 }
-
-export default App
