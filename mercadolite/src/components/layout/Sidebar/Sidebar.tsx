@@ -3,7 +3,7 @@ import List from '@mui/material/List'
 import ListItemButton from '@mui/material/ListItemButton'
 import ListItemText from '@mui/material/ListItemText'
 import { NavLink } from 'react-router'
-import { Logo } from '../../ui/Logo'
+import { Logo } from '../../ui/Logo/Logo'
 import styles from './Sidebar.module.css'
 
 const SECTIONS = [
@@ -15,10 +15,7 @@ const SECTIONS = [
 
 export function Sidebar() {
   return (
-    <Drawer
-      variant="permanent"
-      className={styles.drawer}
-    >
+    <Drawer variant="permanent" className={styles.drawer}>
       <Logo />
 
       <List component="nav" aria-label="Secciones">

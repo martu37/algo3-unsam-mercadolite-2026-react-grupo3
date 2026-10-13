@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router'
-import { Layout } from './components/layout/Sidebar/Layout/Layout'
+import { Layout } from './components/layout/Layout/Layout'
 import { Dashboard } from './pages/Dashboard'
 import { PendingOrders } from './pages/PendingOrders'
 import { Shipments } from './pages/Shipments'
