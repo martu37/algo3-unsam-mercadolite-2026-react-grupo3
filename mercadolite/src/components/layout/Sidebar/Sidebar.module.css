@@ -14,6 +14,6 @@
 }
 
 .item:global(.active) {
-  background-color: #eef0ff;
-  color: #4f46e5;
+  background-color: rgba(var(--mui-palette-primary-mainChannel)/0.1);
+  color: var(--mui-palette-primary-main);
 }
