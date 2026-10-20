@@ -2,7 +2,8 @@ import { Route, Routes } from 'react-router'
 import { Layout } from './components/layout/Layout/Layout'
 import { Dashboard } from './pages/Dashboard'
 import { PendingOrders } from './pages/PendingOrders'
-import { Shipments } from './pages/Shipments'
+//import { Shipments } from './pages/Shipments'
+import { ShipmentForm } from './pages/ShipmentForm'
 import { Carriers } from './pages/Carriers'
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
         <Route path="pendientes" element={<PendingOrders />} />
         <Route path="envios" element={<Shipments />} />
         <Route path="transportistas" element={<Carriers />} />
+        <Route path="formularioEnvio" element={<ShipmentForm />} />
       </Route>
     </Routes>
   )
