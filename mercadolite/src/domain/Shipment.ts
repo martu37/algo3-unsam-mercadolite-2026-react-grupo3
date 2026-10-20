@@ -7,7 +7,7 @@ export type ShipmentStatus =
 
 export type Shipment = {
     id: number
-    trackingNumer: string
+    trackingNumber: string
     customer: string
     address: string
     locality: string

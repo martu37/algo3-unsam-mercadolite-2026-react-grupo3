@@ -4,25 +4,9 @@ import { Button, MenuItem, Paper, Stack, TextField, Typography } from "@mui/mate
 import { ArrowBack } from "@mui/icons-material"
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useState, type SubmitEvent } from 'react'
-
-type FormValues = {
-    trackingNumber: string
-    customer: string
-    address: string
-    locality: string
-    product: string
-    carrierId: string
-    status: ShipmentStatus
-    estimatedDate: string
-}
-
-type FormErrors = Partial<Record<keyof FormValues, string>>
-
-type LocationState = {
-    order?: Order
-    carrierId?: number
-    shipment?: Shipment
-} | null
+import { carriersMock } from "../mocks/carriersMock"
+import { addShipment } from "../mocks/shipmentsMock"
+import { removeOrder } from "../mocks/ordersMock"
 
 const STATUSES: ShipmentStatus[] = [
     'Preparando',
@@ -32,16 +16,8 @@ const STATUSES: ShipmentStatus[] = [
     'Entregado'
 ]
 
-//PLACEHOLDER
-
-const CARRIERS = [
-  { id: 1, name: 'Andreani' },
-  { id: 2, name: 'OCA' },
-  { id: 3, name: 'Correo Argentino' },
-  { id: 4, name: 'Urbano' },
-]
-
 export function ShipmentForm() {
+    const navigate = useNavigate()
     const state = useLocation().state as { order?: Order; carrierId?: number } | null
 
     const [trackingNumber, setTrackingNumber] = useState(state?.order?.trackingNumber ?? '')
@@ -73,7 +49,19 @@ export function ShipmentForm() {
         setErrors(newErrors)
         if (Object.keys(newErrors).length > 0) return
 
-        //TODO: Faltaría pegarle al backend para guardar y volver
+        addShipment({
+            trackingNumber,
+            customer,
+            address,
+            locality,
+            product,
+            carrierId: Number(carrierId),
+            status,
+            estimatedDate,
+        })
+        if (state?.order) removeOrder(state.order.id)
+
+        navigate('/envios')
     }
 
 return (
@@ -130,7 +118,7 @@ return (
                     error={Boolean(errors.carrierId)}
                     helperText={errors.carrierId}
                 >
-                    {CARRIERS.map((carrier)=>(
+                    {carriersMock.map((carrier)=>(
                         <MenuItem key={carrier.id} value={String(carrier.id)}>
                             {carrier.name}
                         </MenuItem>

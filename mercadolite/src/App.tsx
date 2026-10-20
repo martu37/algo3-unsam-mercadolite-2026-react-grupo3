@@ -12,7 +12,6 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="pendientes" element={<PendingOrders />} />
-        <Route path="envios" element={<Shipments />} />
         <Route path="transportistas" element={<Carriers />} />
         <Route path="formularioEnvio" element={<ShipmentForm />} />
       </Route>
