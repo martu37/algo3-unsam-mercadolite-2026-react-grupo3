@@ -1,0 +1,11 @@
+.trackingNumber {
+  font-weight: 600;
+}
+
+.detail {
+  font-weight: 600;
+}
+
+.alert {
+  color: var(--mui-palette-error-main);
+}

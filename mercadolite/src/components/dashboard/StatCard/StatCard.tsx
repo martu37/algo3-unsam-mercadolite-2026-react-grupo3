@@ -5,12 +5,17 @@ import styles from './StatCard.module.css'
 type StatCardProps = {
   label: string
   value: number
+  alert?: boolean
 }
 
-export function StatCard({ label, value }: StatCardProps) {
+export function StatCard({ label, value, alert = false }: StatCardProps) {
   return (
     <SectionCard title={label}>
-      <Typography variant="h4" component="p" className={styles.value}>
+      <Typography
+        variant="h4"
+        component="p"
+        className={alert ? `${styles.value} ${styles.alert}` : styles.value}
+      >
         {value}
       </Typography>
     </SectionCard>

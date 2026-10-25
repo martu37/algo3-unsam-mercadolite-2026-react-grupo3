@@ -1,20 +1,10 @@
 import type { Order } from "../domain/Order"
-import type { Shipment, ShipmentStatus } from "../domain/Shipment"
 import { Button, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material"
 import { ArrowBack } from "@mui/icons-material"
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useState, type SubmitEvent } from 'react'
 import { carriersMock } from "../mocks/carriersMock"
-import { addShipment } from "../mocks/shipmentsMock"
-import { removeOrder } from "../mocks/ordersMock"
-
-const STATUSES: ShipmentStatus[] = [
-    'Preparando',
-    'Despachado',
-    'En camino',
-    'Demorado',
-    'Entregado'
-]
+import { shipmentService } from "../services/shipmentService"
 
 export function ShipmentForm() {
     const navigate = useNavigate()
@@ -26,12 +16,11 @@ export function ShipmentForm() {
     const [locality, setLocality] = useState(state?.order?.destination ?? '')
     const [product, setProduct] = useState(state?.order?.product ?? '')
     const [carrierId, setCarrierId] = useState(state?.carrierId ? String(state.carrierId) : '')
-    const [status, setStatus] = useState<ShipmentStatus>('Preparando')
     const [estimatedDate, setEstimatedDate] = useState('')
 
     const [errors, setErrors] = useState<Record<string, string>>({})
 
-    const handleSubmit = (e: SubmitEvent) => {
+    const handleSubmit = async (e: SubmitEvent) => {
         e.preventDefault()
 
         const newErrors: Record <string, string> = {}
@@ -47,19 +36,17 @@ export function ShipmentForm() {
         }
 
         setErrors(newErrors)
-        if (Object.keys(newErrors).length > 0) return
+        if (Object.keys(newErrors).length > 0 || !state?.order) return
 
-        addShipment({
+        await shipmentService.createFromOrder(state.order.id, {
             trackingNumber,
             customer,
             address,
             locality,
             product,
             carrierId: Number(carrierId),
-            status,
             estimatedDate,
         })
-        if (state?.order) removeOrder(state.order.id)
 
         navigate('/envios')
     }
@@ -121,18 +108,6 @@ return (
                     {carriersMock.map((carrier)=>(
                         <MenuItem key={carrier.id} value={String(carrier.id)}>
                             {carrier.name}
-                        </MenuItem>
-                    ))}
-                </TextField>
-                <TextField
-                    select
-                    label="Estado"
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value as ShipmentStatus)}
-                >
-                    {STATUSES.map((status)=>(
-                        <MenuItem key={status} value={status}>
-                            {status}
                         </MenuItem>
                     ))}
                 </TextField>
