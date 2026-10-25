@@ -8,7 +8,7 @@ import { PageTitle } from '../components/ui/PageTitle/PageTitle'
 import { SectionCard } from '../components/ui/SectionCard/SectionCard'
 import type { DashboardSummary } from '../domain/DashboardSummary'
 import { dashboardService } from '../services/dashboardService'
-import { formatDayMonth } from '../utils/formatDate'
+import { formatDayMonth } from '../utils/dates'
 
 const MAX_LIST_ITEMS = 4
 

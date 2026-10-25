@@ -1,8 +1,8 @@
-const toIsoDate = (date: Date) => date.toLocaleDateString('en-CA')
+import { toIsoDate } from '../utils/dates'
+
+export { today } from '../utils/dates'
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
-
-export const today = () => toIsoDate(new Date())
 
 export function daysFromToday(days: number): string {
   const date = new Date()

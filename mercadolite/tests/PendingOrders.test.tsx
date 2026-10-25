@@ -19,7 +19,7 @@ const renderPendingOrders = () =>
     <MemoryRouter initialEntries={['/pendientes']}>
       <Routes>
         <Route path="pendientes" element={<PendingOrders />} />
-        <Route path="formularioEnvio" element={<FormStub />} />
+        <Route path="envios/nuevo" element={<FormStub />} />
       </Routes>
     </MemoryRouter>,
   )

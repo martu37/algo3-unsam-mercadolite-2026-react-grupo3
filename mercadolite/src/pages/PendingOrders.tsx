@@ -38,7 +38,7 @@ export function PendingOrders() {
   }, [search])
 
   const handleConfirm = (order: Order, carrierId: number) =>
-    navigate('/formularioEnvio', { state: { order, carrierId } })
+    navigate('/envios/nuevo', { state: { order, carrierId } })
 
   return (
     <>
