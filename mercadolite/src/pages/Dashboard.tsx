@@ -8,11 +8,11 @@ import { PageTitle } from '../components/ui/PageTitle/PageTitle'
 import { SectionCard } from '../components/ui/SectionCard/SectionCard'
 import type { DashboardSummary } from '../domain/DashboardSummary'
 import { dashboardService } from '../services/dashboardService'
+import { formatDayMonth } from '../utils/formatDate'
 
 const MAX_LIST_ITEMS = 4
 
-const formatDayMonth = (isoDate: string) =>
-  isoDate.split('-').reverse().slice(0, 2).join('/')
+const formatDays = (days: number) => `${days} ${days === 1 ? 'día' : 'días'}`
 
 export function Dashboard() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
@@ -44,8 +44,8 @@ export function Dashboard() {
           </DashboardGrid>
 
           <DashboardGrid columns={2}>
-            <SectionCard title="Envíos demorados">
-              <List>
+            <SectionCard title="Envíos demorados" disablePadding>
+              <List disablePadding>
                 {summary.delayedShipments
                   .slice(0, MAX_LIST_ITEMS)
                   .map((shipment) => (
@@ -54,15 +54,15 @@ export function Dashboard() {
                       trackingNumber={shipment.trackingNumber}
                       customer={shipment.customer}
                       city={shipment.city}
-                      detail={`${shipment.daysDelayed} días`}
+                      detail={formatDays(shipment.daysDelayed)}
                       alert
                     />
                   ))}
               </List>
             </SectionCard>
 
-            <SectionCard title="Próximas entregas">
-              <List>
+            <SectionCard title="Próximas entregas" disablePadding>
+              <List disablePadding>
                 {summary.upcomingDeliveries
                   .slice(0, MAX_LIST_ITEMS)
                   .map((delivery) => (

@@ -10,13 +10,16 @@ type StatCardProps = {
 
 export function StatCard({ label, value, alert = false }: StatCardProps) {
   return (
-    <SectionCard title={label}>
+    <SectionCard>
       <Typography
         variant="h4"
         component="p"
         className={alert ? `${styles.value} ${styles.alert}` : styles.value}
       >
         {value}
+      </Typography>
+      <Typography variant="body2" className={styles.label}>
+        {label}
       </Typography>
     </SectionCard>
   )

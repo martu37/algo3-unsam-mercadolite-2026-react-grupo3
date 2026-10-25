@@ -1,0 +1,18 @@
+.chip {
+  font-weight: 600;
+}
+
+.inTransit {
+  background-color: rgba(var(--mui-palette-warning-mainChannel) / 0.15);
+  color: var(--mui-palette-warning-dark);
+}
+
+.delayed {
+  background-color: rgba(var(--mui-palette-error-mainChannel) / 0.12);
+  color: var(--mui-palette-error-main);
+}
+
+.delivered {
+  background-color: rgba(var(--mui-palette-success-mainChannel) / 0.12);
+  color: var(--mui-palette-success-main);
+}

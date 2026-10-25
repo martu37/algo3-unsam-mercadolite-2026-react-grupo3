@@ -1,21 +1,25 @@
 import SearchIcon from '@mui/icons-material/Search'
-import TextField from '@mui/material/TextField'
 import InputAdornment from '@mui/material/InputAdornment'
-import IconButton from '@mui/material/IconButton'
+import TextField from '@mui/material/TextField'
 
-export default function SearchBar() {
+type SearchBarProps = {
+  value: string
+  onChange: (value: string) => void
+}
+
+export function SearchBar({ value, onChange }: SearchBarProps) {
   return (
     <TextField
       variant="outlined"
       size="small"
       placeholder="Buscar por nº o cliente"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
       slotProps={{
         input: {
           endAdornment: (
             <InputAdornment position="end">
-              <IconButton edge="end" aria-label="buscar">
-                <SearchIcon />
-              </IconButton>
+              <SearchIcon />
             </InputAdornment>
           ),
         },

@@ -9,3 +9,7 @@
 .alert {
   color: var(--mui-palette-error-main);
 }
+
+.item:last-child {
+  border-bottom: none;
+}

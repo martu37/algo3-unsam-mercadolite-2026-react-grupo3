@@ -13,10 +13,39 @@ export const theme = createTheme({
   components: {
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { textTransform: 'none' } },
+      styleOverrides: { root: { textTransform: 'none', fontWeight: 600 } },
+    },
+    MuiTextField: {
+      defaultProps: { size: 'small' },
+    },
+    MuiSelect: {
+      defaultProps: { size: 'small' },
+    },
+    MuiInputBase: {
+      styleOverrides: { root: { fontSize: '0.8125rem' } },
+    },
+    MuiTable: {
+      defaultProps: { size: 'small' },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: { padding: '12px 16px' },
+        head: ({ theme }) => ({
+          fontSize: '0.6875rem',
+          fontWeight: 600,
+          letterSpacing: '0.04em',
+          textTransform: 'uppercase',
+          lineHeight: 1.5,
+          whiteSpace: 'nowrap',
+          color: theme.palette.text.secondary,
+        }),
+      },
     },
   },
   typography: {
+    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontSize: 13,
+    h5: { fontWeight: 700 },
     h6: { fontWeight: 700 },
   },
 })

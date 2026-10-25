@@ -1,0 +1,13 @@
+.trackingNumber {
+  font-weight: 600;
+}
+
+.links {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.link {
+  min-width: 0;
+  padding: 0 4px;
+}

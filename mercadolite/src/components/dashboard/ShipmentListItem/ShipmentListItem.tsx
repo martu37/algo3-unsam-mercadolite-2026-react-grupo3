@@ -20,7 +20,8 @@ export function ShipmentListItem({
 }: ShipmentListItemProps) {
   return (
     <ListItem
-      disableGutters
+      divider
+      className={styles.item}
       secondaryAction={
         <Typography
           variant="body2"

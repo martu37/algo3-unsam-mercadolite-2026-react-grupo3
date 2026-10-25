@@ -1,7 +1,11 @@
 .value {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .alert {
   color: var(--mui-palette-error-main);
+}
+
+.label {
+  color: var(--mui-palette-text-secondary);
 }
