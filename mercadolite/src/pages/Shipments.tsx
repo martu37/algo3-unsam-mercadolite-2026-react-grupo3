@@ -1,9 +1,5 @@
-import Typography from '@mui/material/Typography'
+import { PageTitle } from '../components/ui/PageTitle/PageTitle'
 
 export function Shipments() {
-  return (
-    <Typography variant="h5" component="h1">
-      Envíos
-    </Typography>
-  )
+  return <PageTitle>Envíos</PageTitle>
 }

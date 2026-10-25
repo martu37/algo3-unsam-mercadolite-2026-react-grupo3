@@ -1,0 +1,13 @@
+.grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.columns2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.columns4 {
+  grid-template-columns: repeat(4, 1fr);
+}
