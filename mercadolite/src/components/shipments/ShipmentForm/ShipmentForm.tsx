@@ -54,7 +54,6 @@ export function ShipmentForm({
           type="date"
           label="Fecha estimada de entrega"
           {...field('estimatedDate')}
-          slotProps={{ inputLabel: { shrink: true } }}
         />
       </div>
       <FormActions cancelTo={cancelTo} />

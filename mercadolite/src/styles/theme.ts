@@ -16,7 +16,10 @@ export const theme = createTheme({
       styleOverrides: { root: { textTransform: 'none', fontWeight: 600 } },
     },
     MuiTextField: {
-      defaultProps: { size: 'small' },
+      defaultProps: {
+        size: 'small',
+        slotProps: { inputLabel: { shrink: true } },
+      },
     },
     MuiSelect: {
       defaultProps: { size: 'small' },

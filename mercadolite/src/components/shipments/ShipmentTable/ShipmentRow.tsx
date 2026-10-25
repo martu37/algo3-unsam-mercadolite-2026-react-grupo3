@@ -4,7 +4,7 @@ import TableRow from '@mui/material/TableRow'
 import { Link } from 'react-router'
 import type { Shipment } from '../../../domain/Shipment'
 import { formatDate } from '../../../utils/dates'
-import { StatusChip } from '../StatusChip/StatusChip'
+import { ShipmentStatusChip } from '../ShipmentStatusChip/ShipmentStatusChip'
 import styles from './ShipmentRow.module.css'
 
 type ShipmentRowProps = {
@@ -26,7 +26,7 @@ export function ShipmentRow({
       <TableCell>{shipment.customer}</TableCell>
       <TableCell>{shipment.locality}</TableCell>
       <TableCell>
-        <StatusChip status={shipment.status} />
+        <ShipmentStatusChip status={shipment.status} />
       </TableCell>
       <TableCell>{carrierName}</TableCell>
       <TableCell>{formatDate(shipment.estimatedDate)}</TableCell>

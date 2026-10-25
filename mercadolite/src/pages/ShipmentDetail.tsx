@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import { Link, useParams } from 'react-router'
-import { StatusChip } from '../components/shipments/StatusChip/StatusChip'
+import { ShipmentStatusChip } from '../components/shipments/ShipmentStatusChip/ShipmentStatusChip'
 import { BackLink } from '../components/ui/BackLink/BackLink'
 import { PageTitle } from '../components/ui/PageTitle/PageTitle'
 import { SectionCard } from '../components/ui/SectionCard/SectionCard'
@@ -57,7 +57,7 @@ export function ShipmentDetail() {
           <dl className={styles.details}>
             <dt>Estado</dt>
             <dd>
-              <StatusChip status={shipment.status} />
+              <ShipmentStatusChip status={shipment.status} />
             </dd>
             <dt>Cliente</dt>
             <dd>{shipment.customer}</dd>

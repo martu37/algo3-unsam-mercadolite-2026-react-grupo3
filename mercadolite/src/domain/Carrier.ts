@@ -7,3 +7,5 @@ export type Carrier = {
   coverage: string
   status: CarrierStatus
 }
+
+export type CarrierData = Omit<Carrier, 'id'>
