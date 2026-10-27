@@ -1,9 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
+import type { Carrier } from '../src/domain/Carrier'
+import { carriersMock } from '../src/mocks/carriersMock'
 import { Carriers } from '../src/pages/Carriers'
 import { EditCarrier } from '../src/pages/EditCarrier'
 import { NewCarrier } from '../src/pages/NewCarrier'
+import { carrierService } from '../src/services/carrierService'
 
 const renderAt = (path: string) =>
   render(
@@ -19,6 +22,20 @@ const renderAt = (path: string) =>
 const rowOf = async (name: string) =>
   (await screen.findByText(name)).closest('tr')!
 
+let carriers: Carrier[]
+
+beforeEach(() => {
+  carriers = structuredClone(carriersMock)
+  vi.spyOn(carrierService, 'getAll').mockImplementation(async () => carriers)
+  vi.spyOn(carrierService, 'getById').mockImplementation(async (id) =>
+    carriers.find((carrier) => carrier.id === id)!,
+  )
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
 test('lists the carriers with their status', async () => {
   renderAt('/transportistas')
   const row = await rowOf('Cruz del Sur')
@@ -27,7 +44,10 @@ test('lists the carriers with their status', async () => {
   expect(within(row).getByText('Patagonia')).toBeTruthy()
 })
 
-test('deleting a carrier with shipments shows why it cannot be deleted', async () => {
+test('deleting a carrier shows the error returned by the server', async () => {
+  vi.spyOn(carrierService, 'delete').mockRejectedValue(
+    new Error('No se puede eliminar Urbano porque tiene envíos asignados'),
+  )
   renderAt('/transportistas')
   const row = await rowOf('Urbano')
 
@@ -46,6 +66,7 @@ test('deleting a carrier with shipments shows why it cannot be deleted', async (
 })
 
 test('canceling the dialog does not delete the carrier', async () => {
+  const deleteCarrier = vi.spyOn(carrierService, 'delete')
   renderAt('/transportistas')
   const row = await rowOf('Cruz del Sur')
 
@@ -53,9 +74,15 @@ test('canceling the dialog does not delete the carrier', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
 
   expect(screen.getByText('Cruz del Sur')).toBeTruthy()
+  expect(deleteCarrier).not.toHaveBeenCalled()
 })
 
 test('creating a carrier validates the fields and then lists it', async () => {
+  vi.spyOn(carrierService, 'create').mockImplementation(async (data) => {
+    const carrier = { ...data, id: 6 }
+    carriers.push(carrier)
+    return carrier
+  })
   renderAt('/transportistas/nuevo')
 
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
@@ -70,6 +97,9 @@ test('creating a carrier validates the fields and then lists it', async () => {
 })
 
 test('editing a carrier with a repeated name shows the error', async () => {
+  vi.spyOn(carrierService, 'update').mockRejectedValue(
+    new Error('Ya existe un transportista con el nombre OCA'),
+  )
   renderAt('/transportistas/4/editar')
   const name = await screen.findByDisplayValue('Urbano')
 
@@ -78,6 +108,6 @@ test('editing a carrier with a repeated name shows the error', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
 
   expect(
-    await screen.findByText('Ya existe un transportista llamado OCA'),
+    await screen.findByText('Ya existe un transportista con el nombre OCA'),
   ).toBeTruthy()
 })

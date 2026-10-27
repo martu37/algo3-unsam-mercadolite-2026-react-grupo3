@@ -1,7 +1,9 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
+import { carriersMock } from '../src/mocks/carriersMock'
 import { Shipments } from '../src/pages/Shipments'
+import { carrierService } from '../src/services/carrierService'
 import { shipmentService } from '../src/services/shipmentService'
 
 const renderShipments = () =>
@@ -13,6 +15,10 @@ const renderShipments = () =>
 
 const rowOf = async (trackingNumber: string) =>
   (await screen.findByText(trackingNumber)).closest('tr')!
+
+beforeEach(() => {
+  vi.spyOn(carrierService, 'getAll').mockResolvedValue(carriersMock)
+})
 
 afterEach(() => {
   vi.restoreAllMocks()

@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
+import { carriersMock } from '../src/mocks/carriersMock'
 import { daysFromToday, today } from '../src/mocks/dates'
 import { EditShipment } from '../src/pages/EditShipment'
 import { NewShipment } from '../src/pages/NewShipment'
 import { ShipmentDetail } from '../src/pages/ShipmentDetail'
+import { carrierService } from '../src/services/carrierService'
 import { orderService } from '../src/services/orderService'
 import { shipmentService } from '../src/services/shipmentService'
 import { formatDate } from '../src/utils/dates'
@@ -31,6 +33,14 @@ const renderAt = (entry: string | { pathname: string; state: unknown }) =>
 
 const renderNewShipment = () =>
   renderAt({ pathname: '/envios/nuevo', state: { order, carrierId: 1 } })
+
+beforeEach(() => {
+  vi.spyOn(carrierService, 'getAll').mockResolvedValue(carriersMock)
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 test('the new shipment form is prefilled with the order and the carrier', async () => {
   renderNewShipment()

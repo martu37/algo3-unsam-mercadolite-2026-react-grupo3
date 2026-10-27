@@ -1,7 +1,9 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { carriersMock } from '../src/mocks/carriersMock'
 import { PendingOrders } from '../src/pages/PendingOrders'
+import { carrierService } from '../src/services/carrierService'
 import { orderService } from '../src/services/orderService'
 
 function FormStub() {
@@ -23,6 +25,10 @@ const renderPendingOrders = () =>
       </Routes>
     </MemoryRouter>,
   )
+
+beforeEach(() => {
+  vi.spyOn(carrierService, 'getAll').mockResolvedValue(carriersMock)
+})
 
 afterEach(() => {
   vi.restoreAllMocks()
