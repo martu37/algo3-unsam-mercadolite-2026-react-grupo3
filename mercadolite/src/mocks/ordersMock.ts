@@ -8,8 +8,3 @@ export const ordersMock: Order[] = [
   { id: 5, trackingNumber: 'AR-100264', customer: 'Malena Ferreyra', destination: 'Posadas, Misiones', product: 'Set de mate' },
   { id: 6, trackingNumber: 'AR-100265', customer: 'Ignacio Peralta', destination: 'Río Cuarto, Córdoba', product: 'Teclado mecánico' },
 ]
-
-export function removeOrder(id: number) {
-  const index = ordersMock.findIndex((order) => order.id === id)
-  if (index !== -1) ordersMock.splice(index, 1)
-}

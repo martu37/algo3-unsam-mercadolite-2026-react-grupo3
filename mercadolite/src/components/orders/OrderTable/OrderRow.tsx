@@ -37,7 +37,7 @@ export function OrderRow({ order, carriers, onConfirm }: OrderRowProps) {
           ))}
         </Select>
       </TableCell>
-      <TableCell>
+      <TableCell align="right">
         <Button
           variant="contained"
           disabled={carrierId === ''}

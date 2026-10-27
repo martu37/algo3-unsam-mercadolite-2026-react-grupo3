@@ -1,3 +1,11 @@
-.title {
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 16px;
+}
+
+.subtitle {
+  color: var(--mui-palette-text-secondary);
 }

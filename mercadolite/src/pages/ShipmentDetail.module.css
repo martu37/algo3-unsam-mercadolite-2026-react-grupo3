@@ -1,0 +1,18 @@
+.container {
+  max-width: 640px;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  row-gap: 12px;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--mui-palette-text-secondary);
+}
+
+.details dd {
+  margin: 0;
+}

@@ -4,12 +4,24 @@ import styles from './PageTitle.module.css'
 
 type PageTitleProps = {
   children: ReactNode
+  subtitle?: string
+  actions?: ReactNode
 }
 
-export function PageTitle({ children }: PageTitleProps) {
+export function PageTitle({ children, subtitle, actions }: PageTitleProps) {
   return (
-    <Typography variant="h5" component="h1" className={styles.title}>
-      {children}
-    </Typography>
+    <header className={styles.header}>
+      <div>
+        <Typography variant="h5" component="h1">
+          {children}
+        </Typography>
+        {subtitle && (
+          <Typography variant="body2" className={styles.subtitle}>
+            {subtitle}
+          </Typography>
+        )}
+      </div>
+      {actions}
+    </header>
   )
 }

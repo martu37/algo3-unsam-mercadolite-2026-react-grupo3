@@ -6,16 +6,35 @@ import styles from './SectionCard.module.css'
 type SectionCardProps = {
   title?: string
   actions?: ReactNode
+  disablePadding?: boolean
   children: ReactNode
 }
 
-export function SectionCard({ title, actions, children }: SectionCardProps) {
+export function SectionCard({
+  title,
+  actions,
+  disablePadding = false,
+  children,
+}: SectionCardProps) {
   return (
-    <Paper className={styles.card}>
+    <Paper
+      variant="outlined"
+      className={disablePadding ? undefined : styles.padded}
+    >
       {(title || actions) && (
-        <header className={styles.header}>
+        <header
+          className={
+            disablePadding
+              ? `${styles.header} ${styles.divided}`
+              : styles.header
+          }
+        >
           {title && (
-            <Typography variant="h6" component="h2">
+            <Typography
+              variant="subtitle2"
+              component="h2"
+              className={styles.title}
+            >
               {title}
             </Typography>
           )}
