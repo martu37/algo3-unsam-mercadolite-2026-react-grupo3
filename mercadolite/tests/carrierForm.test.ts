@@ -21,18 +21,21 @@ test('name, phone and coverage are required', () => {
   })
 })
 
-test.each(['0810-122-1112', '011-4000-1000', '0800-267-7287'])(
-  'accepts the phone %s',
-  (phone) => {
-    expect(validateCarrier({ ...validValues, phone }).phone).toBeUndefined()
-  },
-)
+test.each([
+  '0810-122-1112',
+  '011-4000-1000',
+  '08101221112',
+  '11 5555-5555',
+  '+54 9 (11) 5555-5555',
+])('accepts the phone %s', (phone) => {
+  expect(validateCarrier({ ...validValues, phone }).phone).toBeUndefined()
+})
 
-test.each(['08101221112', '0810-ABC-1112', '12-34'])(
+test.each(['0810-ABC-1112', '12-34', '54+11-5555-5555', '0'.repeat(21)])(
   'rejects the phone %s',
   (phone) => {
     expect(validateCarrier({ ...validValues, phone }).phone).toBe(
-      'Usá el formato 0810-000-0000',
+      'Ingresá un teléfono válido',
     )
   },
 )

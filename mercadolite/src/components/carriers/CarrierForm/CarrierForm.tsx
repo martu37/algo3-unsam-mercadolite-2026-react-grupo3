@@ -33,7 +33,7 @@ export function CarrierForm({ initialValues, onSubmit }: CarrierFormProps) {
         />
         <TextField
           label="Teléfono"
-          placeholder="0810-000-0000"
+          placeholder="0810-999-9999"
           {...field('phone')}
         />
         <TextField

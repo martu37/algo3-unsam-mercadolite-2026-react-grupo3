@@ -9,7 +9,7 @@ export type CarrierFormValues = {
   status: string
 }
 
-const PHONE_FORMAT = /^\d{3,4}-\d{3,4}-\d{4}$/
+const PHONE_FORMAT = /^\+?[\d\s()-]{6,20}$/
 
 export const EMPTY_CARRIER: CarrierFormValues = {
   name: '',
@@ -41,7 +41,7 @@ export function validateCarrier(
   if (isBlank(values.phone)) {
     errors.phone = 'Ingresá el teléfono'
   } else if (!PHONE_FORMAT.test(values.phone.trim())) {
-    errors.phone = 'Usá el formato 0810-000-0000'
+    errors.phone = 'Ingresá un teléfono válido'
   }
   if (isBlank(values.coverage)) errors.coverage = 'Ingresá la cobertura'
   if (!values.status) errors.status = 'Elegí un estado'
