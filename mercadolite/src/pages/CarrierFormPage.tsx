@@ -3,44 +3,51 @@ import { useNavigate, useParams } from 'react-router'
 import { CarrierForm } from '../components/carriers/CarrierForm/CarrierForm'
 import { FormLayout } from '../components/form/FormLayout/FormLayout'
 import type { Carrier, CarrierData } from '../domain/Carrier'
-import { fromCarrier } from '../forms/carrierForm'
+import { EMPTY_CARRIER } from '../forms/carrierForm'
 import { carrierService } from '../services/carrierService'
 import { errorMessage } from '../utils/errorMessage'
+import { fromCarrier } from '../forms/carrierForm'
 
-export function EditCarrier() {
+
+export function CarrierFormPage() {
   const navigate = useNavigate()
-  const id = Number(useParams().id)
+  const { id } = useParams()
+  const isEdit = id !== undefined
   const [carrier, setCarrier] = useState<Carrier | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if(!isEdit) return
     carrierService
-      .getById(id)
+      .getById(Number(id))
       .then(setCarrier)
       .catch(() => setError('No se encontró el transportista'))
-  }, [id])
+  }, [id, isEdit])
 
   const handleSubmit = async (data: CarrierData) => {
     try {
-      await carrierService.update(id, data)
+      await(isEdit
+        ? await carrierService.update(Number(id), data)
+        : await carrierService.create(data)
+      )
       navigate('/transportistas')
     } catch (e) {
-      setError(errorMessage(e, 'No se pudo guardar el transportista'))
+      setError(errorMessage(e, 'No se pudo crear el transportista'))
     }
   }
 
   return (
     <FormLayout
-      title="Editar transportista"
+      title={isEdit ? 'Editar transportista' : 'Nuevo transportista'}
       backTo="/transportistas"
       backLabel="Volver a transportistas"
       error={error}
     >
-      {carrier && (
-        <CarrierForm
-          initialValues={fromCarrier(carrier)}
-          onSubmit={handleSubmit}
-        />
+      {(!isEdit || carrier) && (
+      <CarrierForm
+        key={id ?? 'nuevo'}
+        initialValues={carrier ? fromCarrier(carrier) : EMPTY_CARRIER}
+        onSubmit={handleSubmit} />
       )}
     </FormLayout>
   )

@@ -13,7 +13,7 @@ class DashboardService {
     const delayed = shipments.filter(
       (shipment) => shipment.status === 'Demorado',
     )
-
+    
     return {
       pendingOrders: ordersMock.length,
       inTransit: inTransit.length,

@@ -5,7 +5,7 @@ import type { Carrier } from '../src/domain/Carrier'
 import { carriersMock } from '../src/mocks/carriersMock'
 import { Carriers } from '../src/pages/Carriers'
 import { EditCarrier } from '../src/pages/EditCarrier'
-import { NewCarrier } from '../src/pages/NewCarrier'
+import { NewCarrier } from '../src/pages/CarrierFormPage'
 import { carrierService } from '../src/services/carrierService'
 
 const renderAt = (path: string) =>
