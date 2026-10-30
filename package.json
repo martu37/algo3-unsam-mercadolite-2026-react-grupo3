@@ -1,0 +1,12 @@
+{
+  "name": "algo3-unsam-mercadolite-2026-react-grupo3",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
