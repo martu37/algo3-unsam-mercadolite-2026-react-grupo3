@@ -1,25 +1,40 @@
 import { dashboardService } from '../src/services/dashboardService'
 
-test('counts pending orders and shipments by status', async () => {
-  const summary = await dashboardService.getSummary()
+const summary = {
+    pendingOrders: 0,
+    inTransit: 2,
+    deliveredToday: 1,
+    delayed: 1,
+    delayedShipments: [
+      { trackingNumber: 'AR-100236', customer: 'Diego Sosa', city: 'Córdoba, Córdoba', daysDelayed: 3 },
+    ],
+    upcomingDeliveries: [
+      { trackingNumber: 'AR-100235', customer: 'Lucía Fernández', city: 'Rosario, Santa Fe', estimatedDate: '2026-11-04' },
+    ],
+  }
 
-  expect(summary.pendingOrders).toBe(6)
-  expect(summary.inTransit).toBe(6)
-  expect(summary.deliveredToday).toBe(1)
-  expect(summary.delayed).toBe(4)
+const respondWith = (body: unknown, status = 200) => 
+  vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(new Response(JSON.stringify(body), {status}))
+  
+afterEach(()=> {
+  vi.restoreAllMocks()
 })
 
-test('sorts delayed shipments from the most delayed', async () => {
-  const { delayedShipments } = await dashboardService.getSummary()
+test('gets the summary from the dashboard endpoint', async() => {
+  const fetchMock = respondWith(summary)
 
-  expect(delayedShipments.map((shipment) => shipment.daysDelayed)).toEqual([
-    5, 3, 1, 1,
-  ])
+  const result = await dashboardService.getSummary()
+
+  expect(fetchMock.mock.lastCall![0]).toBe('http://localhost:9000/dashboard')
+  expect(result).toEqual(summary)
 })
 
-test('sorts upcoming deliveries from the closest date', async () => {
-  const { upcomingDeliveries } = await dashboardService.getSummary()
-  const dates = upcomingDeliveries.map((delivery) => delivery.estimatedDate)
+test('fails with the message sent by the server', async() => {
+  respondWith({ message: 'Error interno'}, 500)
 
-  expect(dates).toEqual([...dates].sort())
+  await expect(dashboardService.getSummary()).rejects.toThrow('Error interno')
 })
+
+  

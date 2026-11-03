@@ -18,7 +18,7 @@ const STATUS_VALUES: Record<CarrierStatus, string> = {
 const toCarrier = ({ statusDescription, ...dto }: CarrierDTO): Carrier => ({
   ...dto,
   status: statusDescription as CarrierStatus,
-})
+  })
 
 const toBody = (data: CarrierData) =>
   JSON.stringify({ ...data, status: STATUS_VALUES[data.status] })
