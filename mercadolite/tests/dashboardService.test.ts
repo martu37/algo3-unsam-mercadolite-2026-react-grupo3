@@ -1,4 +1,5 @@
 import { dashboardService } from '../src/services/dashboardService'
+import axios from 'axios'
 
 const summary = {
     pendingOrders: 0,
@@ -23,18 +24,18 @@ afterEach(()=> {
 })
 
 test('gets the summary from the dashboard endpoint', async() => {
-  const fetchMock = respondWith(summary)
+  const getMock = vi.spyOn(axios, 'get').mockResolvedValueOnce({data: summary})
 
   const result = await dashboardService.getSummary()
 
-  expect(fetchMock.mock.lastCall![0]).toBe('http://localhost:9000/dashboard')
+  expect(getMock).toHaveBeenCalledWith('http://localhost:9000/dashboard')
   expect(result).toEqual(summary)
 })
 
-test('fails with the message sent by the server', async() => {
-  respondWith({ message: 'Error interno'}, 500)
+test('propagates the error when the request fails', async() => {
+  vi.spyOn(axios, 'get').mockRejectedValueOnce(new Error('Network Error'))
 
-  await expect(dashboardService.getSummary()).rejects.toThrow('Error interno')
+  await expect(dashboardService.getSummary()).rejects.toThrow('Network Error')
 })
 
   

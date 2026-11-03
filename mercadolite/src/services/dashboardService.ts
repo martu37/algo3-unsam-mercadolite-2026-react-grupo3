@@ -1,9 +1,11 @@
 import type { DashboardSummary } from '../domain/DashboardSummary'
-import { request } from './api'
+import axios from 'axios'
+import { REST_SERVER_URL } from './constants'
 
 class DashboardService {
   async getSummary(): Promise<DashboardSummary> {
-    return request<DashboardSummary>('/dashboard') 
+    const { data } = await axios.get<DashboardSummary>(`${REST_SERVER_URL}/dashboard`)
+    return data
   }
 }
 
