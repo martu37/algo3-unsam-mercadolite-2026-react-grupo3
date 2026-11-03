@@ -8,7 +8,7 @@ import { PageTitle } from '../components/ui/PageTitle/PageTitle'
 import { SectionCard } from '../components/ui/SectionCard/SectionCard'
 import type { Carrier } from '../domain/Carrier'
 import { carrierService } from '../services/carrierService'
-import { errorMessage } from '../utils/errorMessage'
+import { getErrorMesagge } from '../utils/errorHandling'
 import styles from './Carriers.module.css'
 
 export function Carriers() {
@@ -31,7 +31,7 @@ export function Carriers() {
       setCarriers(carriers.filter((carrier) => carrier.id !== toDelete.id))
       setError('')
     } catch (e) {
-      setError(errorMessage(e, 'No se pudo eliminar el transportista'))
+      setError(getErrorMesagge(e))
     }
   }
 
