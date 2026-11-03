@@ -8,7 +8,7 @@ import { fromOrder, fromShipment } from '../forms/shipmentForm'
 import { carrierService } from '../services/carrierService'
 import { shipmentService } from '../services/shipmentService'
 import type { Order } from '../domain/Order'
-import { errorMessage } from '../utils/errorMessage'
+import { getErrorMesagge } from '../utils/errorHandling'
 import { Alert } from '@mui/material'
 
 type NewShipmentState = { order: Order; carrierId: number } | null
@@ -50,12 +50,7 @@ export function ShipmentFormPage() {
       }
         navigate('/envios')
     } catch (e){
-      setError(
-        errorMessage(
-          e,
-          isEdit ? 'No se pudo guardar el envío' : 'No se pudo crear el envío', 
-        ),
-      )
+      setError(getErrorMesagge(e))
     }
   }
 

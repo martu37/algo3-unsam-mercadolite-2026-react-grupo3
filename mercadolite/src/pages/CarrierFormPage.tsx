@@ -5,7 +5,7 @@ import { FormLayout } from '../components/form/FormLayout/FormLayout'
 import type { Carrier, CarrierData } from '../domain/Carrier'
 import { EMPTY_CARRIER } from '../forms/carrierForm'
 import { carrierService } from '../services/carrierService'
-import { errorMessage } from '../utils/errorMessage'
+import { getErrorMesagge } from '../utils/errorHandling'
 import { fromCarrier } from '../forms/carrierForm'
 
 
@@ -32,7 +32,7 @@ export function CarrierFormPage() {
       )
       navigate('/transportistas')
     } catch (e) {
-      setError(errorMessage(e, 'No se pudo crear el transportista'))
+      setError(getErrorMesagge(e))
     }
   }
 

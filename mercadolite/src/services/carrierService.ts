@@ -1,5 +1,7 @@
 import type { Carrier, CarrierData, CarrierStatus } from '../domain/Carrier'
-import { request } from './api'
+import axios from 'axios'
+import { REST_SERVER_URL } from './constants'
+
 
 type CarrierDTO = {
   id: number
@@ -20,13 +22,12 @@ const toCarrier = ({ statusDescription, ...dto }: CarrierDTO): Carrier => ({
   status: statusDescription as CarrierStatus,
   })
 
-const toBody = (data: CarrierData) =>
-  JSON.stringify({ ...data, status: STATUS_VALUES[data.status] })
-
+const toBody = (data: CarrierData) => ({ ...data, status: STATUS_VALUES[data.status] })
 class CarrierService {
   async getAll(): Promise<Carrier[]> {
-    const carriers = await request<CarrierDTO[]>('/transportistas')
-    return carriers.map(toCarrier)
+    const { data } = await
+    axios.get<CarrierDTO[]>(`${REST_SERVER_URL}/transportistas`)
+    return data.map(toCarrier)
   }
 
   async getActive(): Promise<Carrier[]> {
@@ -35,27 +36,22 @@ class CarrierService {
   }
 
   async getById(id: number): Promise<Carrier> {
-    return toCarrier(await request<CarrierDTO>(`/transportistas/${id}`))
+    const { data } = await axios.get<CarrierDTO>(`${REST_SERVER_URL}/transportistas/${id}` )
+    return toCarrier(data)
   }
 
-  async create(data: CarrierData): Promise<Carrier> {
-    const carrier = await request<CarrierDTO>('/transportistas', {
-      method: 'POST',
-      body: toBody(data),
-    })
-    return toCarrier(carrier)
+  async create(carrier: CarrierData): Promise<Carrier> {
+    const { data } = await axios.post<CarrierDTO>(`${REST_SERVER_URL}/transportistas`, toBody(carrier))
+    return toCarrier(data)
   }
 
-  async update(id: number, data: CarrierData): Promise<Carrier> {
-    const carrier = await request<CarrierDTO>(`/transportistas/${id}`, {
-      method: 'PUT',
-      body: toBody(data),
-    })
-    return toCarrier(carrier)
+  async update(id: number, carrier: CarrierData): Promise<Carrier> {
+    const { data } = await axios.put<CarrierDTO>(`${REST_SERVER_URL}/transportistas/${id}`, toBody(carrier))
+    return toCarrier(data)
   }
 
   async delete(id: number): Promise<void> {
-    await request(`/transportistas/${id}`, { method: 'DELETE' })
+    await axios.delete(`${REST_SERVER_URL}/transportistas/${id}`)
   }
 }
 
