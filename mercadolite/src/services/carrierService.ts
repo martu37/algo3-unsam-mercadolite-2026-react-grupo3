@@ -20,7 +20,7 @@ const STATUS_VALUES: Record<CarrierStatus, string> = {
 const toCarrier = ({ statusDescription, ...dto }: CarrierDTO): Carrier => ({
   ...dto,
   status: statusDescription as CarrierStatus,
-})
+  })
 
 const toBody = (data: CarrierData) => ({ ...data, status: STATUS_VALUES[data.status] })
 class CarrierService {
