@@ -1,10 +1,11 @@
+import axios from 'axios'
 import { Status, type StatusJSON } from '../domain/Status'
-import { request } from './api'
+import { REST_SERVER_URL } from './constants'
 
 class StatusService {
   async getAll(): Promise<Status[]> {
-    const statuses = await request<StatusJSON[]>('/status')
-    return statuses.map((status) => Status.fromJson(status))
+    const { data } = await axios.get<StatusJSON[]>(`${REST_SERVER_URL}/status`)
+    return data.map((status) => Status.fromJson(status))
   }
 }
 

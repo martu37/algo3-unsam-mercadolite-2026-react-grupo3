@@ -16,7 +16,7 @@ import styles from './Shipments.module.css'
 import { useOnInit } from '../hooks/useOnInit'
 import { statusService } from '../services/statusService'
 import type { Status } from '../domain/Status'
-import { errorMessage } from '../utils/errorMessage'
+import { getErrorMesagge } from '../utils/errorHandling'
 
 const EMPTY_PAGE: Page<Shipment> = { items: [], page: 1, totalPages: 1 }
 
@@ -41,7 +41,7 @@ export function Shipments() {
   try {
     setStatuses(await statusService.getAll())
   } catch (e) {
-    setError(errorMessage(e, 'No se pudieron cargar los estados'))
+    setError(getErrorMesagge(e))
   }
 })
 
