@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import {useEffect, useState } from 'react'
 import Alert from '@mui/material/Alert'
 import MenuItem from '@mui/material/MenuItem'
 import Pagination from '@mui/material/Pagination'
@@ -13,8 +13,10 @@ import type { Shipment, ShipmentStatus } from '../domain/Shipment'
 import { carrierService } from '../services/carrierService'
 import { shipmentService } from '../services/shipmentService'
 import styles from './Shipments.module.css'
-
-const STATUSES: ShipmentStatus[] = ['En camino', 'Demorado', 'Entregado']
+import { useOnInit } from '../hooks/useOnInit'
+import { statusService } from '../services/statusService'
+import type { Status } from '../domain/Status'
+import { errorMessage } from '../utils/errorMessage'
 
 const EMPTY_PAGE: Page<Shipment> = { items: [], page: 1, totalPages: 1 }
 
@@ -26,12 +28,22 @@ export function Shipments() {
   const [status, setStatus] = useState<ShipmentStatus | ''>('')
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const [statuses, setStatuses] = useState<Status[]>([])
+
+  useOnInit(() => {
     carrierService
       .getAll()
       .then(setCarriers)
       .catch(() => setError('No se pudieron cargar los transportistas'))
-  }, [])
+  })
+
+  useOnInit(async () => {
+  try {
+    setStatuses(await statusService.getAll())
+  } catch (e) {
+    setError(errorMessage(e, 'No se pudieron cargar los estados'))
+  }
+})
 
   useEffect(() => {
     let ignore = false
@@ -88,9 +100,9 @@ export function Shipments() {
         }}
       >
         <MenuItem value="">Todos</MenuItem>
-        {STATUSES.map((status) => (
-          <MenuItem key={status} value={status}>
-            {status}
+        {statuses.map((status) => (
+          <MenuItem key={status.value} value={status.description}>
+            {status.description}
           </MenuItem>
         ))}
       </TextField>
