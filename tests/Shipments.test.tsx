@@ -5,6 +5,8 @@ import { carriersMock } from '../src/mocks/carriersMock'
 import { Shipments } from '../src/pages/Shipments'
 import { carrierService } from '../src/services/carrierService'
 import { shipmentService } from '../src/services/shipmentService'
+import { Status } from '../src/domain/Status'
+import { statusService } from '../src/services/statusService'
 
 const renderShipments = () =>
   render(
@@ -18,6 +20,11 @@ const rowOf = async (trackingNumber: string) =>
 
 beforeEach(() => {
   vi.spyOn(carrierService, 'getAll').mockResolvedValue(carriersMock)
+  vi.spyOn(statusService, 'getAll').mockResolvedValue([
+    Status.fromJson({ value: 'IN_TRANSIT', description: 'En camino' }),
+    Status.fromJson({ value: 'DELAYED', description: 'Demorado' }),
+    Status.fromJson({ value: 'DELIVERED', description: 'Entregado' }),
+  ])
 })
 
 afterEach(() => {
