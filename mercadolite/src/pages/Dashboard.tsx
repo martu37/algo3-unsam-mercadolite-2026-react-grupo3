@@ -10,8 +10,6 @@ import type { DashboardSummary } from '../domain/DashboardSummary'
 import { dashboardService } from '../services/dashboardService'
 import { formatDayMonth } from '../utils/dates'
 
-const MAX_LIST_ITEMS = 4
-
 const formatDays = (days: number) => `${days} ${days === 1 ? 'día' : 'días'}`
 
 export function Dashboard() {
@@ -36,18 +34,17 @@ export function Dashboard() {
           <DashboardGrid columns={4}>
             <StatCard
               label="Pendientes de envío"
-              value={summary.pendingOrders}
+              value={summary.counters.pendingOrders}
             />
-            <StatCard label="En camino" value={summary.inTransit} />
-            <StatCard label="Entregados hoy" value={summary.deliveredToday} />
-            <StatCard label="Demorados" value={summary.delayed} alert />
+            <StatCard label="En camino" value={summary.counters.inTransit} />
+            <StatCard label="Entregados hoy" value={summary.counters.deliveredToday} />
+            <StatCard label="Demorados" value={summary.counters.delayed} alert />
           </DashboardGrid>
 
           <DashboardGrid columns={2}>
             <SectionCard title="Envíos demorados" disablePadding>
               <List disablePadding>
                 {summary.delayedShipments
-                  .slice(0, MAX_LIST_ITEMS)
                   .map((shipment) => (
                     <ShipmentListItem
                       key={shipment.trackingNumber}
@@ -64,7 +61,6 @@ export function Dashboard() {
             <SectionCard title="Próximas entregas" disablePadding>
               <List disablePadding>
                 {summary.upcomingDeliveries
-                  .slice(0, MAX_LIST_ITEMS)
                   .map((delivery) => (
                     <ShipmentListItem
                       key={delivery.trackingNumber}

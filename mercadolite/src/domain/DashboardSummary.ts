@@ -1,3 +1,10 @@
+export type DashboardCounters = {
+  pendingOrders: number
+  inTransit: number
+  deliveredToday: number
+  delayed: number
+}
+
 export type DelayedShipment = {
   trackingNumber: string
   customer: string
@@ -13,10 +20,7 @@ export type UpcomingDelivery = {
 }
 
 export type DashboardSummary = {
-  pendingOrders: number
-  inTransit: number
-  deliveredToday: number
-  delayed: number
+  counters: DashboardCounters
   delayedShipments: DelayedShipment[]
   upcomingDeliveries: UpcomingDelivery[]
 }
