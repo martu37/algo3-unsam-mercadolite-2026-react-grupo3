@@ -63,7 +63,7 @@ class ShipmentService {
     search = '',
     status,
   }: ShipmentFilters = {}): Promise<Page<Shipment>> {
-    const {data} = await.axios.get<Page<ShipmentDTO>>(`${REST_SERVER_URL}/envios`, {
+    const {data} = await axios.get<Page<ShipmentDTO>>(`${REST_SERVER_URL}/envios`, {
       params: {
         page,
         search: search || undefined,
