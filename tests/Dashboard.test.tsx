@@ -11,10 +11,12 @@ const delayedShipment = (trackingNumber: string, daysDelayed: number) => ({
 })
 
 const summary: DashboardSummary = {
-  pendingOrders: 18,
-  inTransit: 42,
-  deliveredToday: 27,
-  delayed: 5,
+  counters:{
+    pendingOrders: 18,
+    inTransit: 42,
+    deliveredToday: 27,
+    delayed: 5
+  },
   delayedShipments: [
     delayedShipment('AR-100236', 5),
     delayedShipment('AR-100240', 4),

@@ -2,10 +2,12 @@ import { dashboardService } from '../src/services/dashboardService'
 import axios from 'axios'
 
 const summary = {
-    pendingOrders: 0,
-    inTransit: 2,
-    deliveredToday: 1,
-    delayed: 1,
+    counters: {
+      pendingOrders: 0,
+      inTransit: 2,
+      deliveredToday: 1,
+      delayed: 1
+    },
     delayedShipments: [
       { trackingNumber: 'AR-100236', customer: 'Diego Sosa', city: 'Córdoba, Córdoba', daysDelayed: 3 },
     ],
