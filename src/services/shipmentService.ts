@@ -1,11 +1,6 @@
 import axios from 'axios'
 import type { Page } from '../domain/Page'
 import type { Shipment, ShipmentData, ShipmentStatus } from '../domain/Shipment'
-import { withCurrentStatus } from '../mocks/currentStatus'
-import { today } from '../mocks/dates'
-import { ordersMock } from '../mocks/ordersMock'
-import { shipmentsMock } from '../mocks/shipmentsMock'
-import { matchesSearch } from './matchesSearch'
 import { REST_SERVER_URL } from './constants'
 
 export const PAGE_SIZE = 10
@@ -66,6 +61,7 @@ class ShipmentService {
     const {data} = await axios.get<Page<ShipmentDTO>>(`${REST_SERVER_URL}/envios`, {
       params: {
         page,
+        size: PAGE_SIZE,
         search: search || undefined,
         status: status ? STATUS_VALUES[status] :
         undefined,
