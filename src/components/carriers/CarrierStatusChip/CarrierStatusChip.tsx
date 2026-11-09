@@ -1,15 +1,15 @@
-import type { CarrierStatus } from '../../../domain/Carrier'
-import { StatusChip, type StatusTone } from '../../ui/StatusChip/StatusChip'
-
-const STATUS_TONES: Record<CarrierStatus, StatusTone> = {
-  Activo: 'success',
-  Inactivo: 'neutral',
-}
+import type { Carrier } from '../../../domain/Carrier'
+import { StatusChip } from '../../ui/StatusChip/StatusChip'
 
 type CarrierStatusChipProps = {
-  status: CarrierStatus
+  carrier: Carrier
 }
 
-export function CarrierStatusChip({ status }: CarrierStatusChipProps) {
-  return <StatusChip label={status} tone={STATUS_TONES[status]} />
+export function CarrierStatusChip({ carrier }: CarrierStatusChipProps) {
+  return (
+    <StatusChip
+      label={carrier.statusDescription}
+      tone={carrier.isActive() ? 'success' : 'neutral'}
+    />
+  )
 }

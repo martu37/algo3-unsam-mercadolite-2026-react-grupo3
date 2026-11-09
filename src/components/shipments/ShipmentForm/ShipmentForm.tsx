@@ -44,7 +44,7 @@ export function ShipmentForm({
             <MenuItem
               key={carrier.id}
               value={String(carrier.id)}
-              disabled={carrier.status === 'Inactivo'}
+              disabled={!carrier.isActive()}
             >
               {carrier.name}
             </MenuItem>

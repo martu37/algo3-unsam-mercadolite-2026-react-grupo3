@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import App from './App'
+import App from '../src/App'
 
 const renderAt = (path: string) =>
   render(

@@ -35,7 +35,7 @@ export function CarrierTable({ carriers, onDelete }: CarrierTableProps) {
               <TableCell>{carrier.phone}</TableCell>
               <TableCell>{carrier.coverage}</TableCell>
               <TableCell>
-                <CarrierStatusChip status={carrier.status} />
+                <CarrierStatusChip carrier={carrier} />
               </TableCell>
               <TableCell align="right">
                 <Button
