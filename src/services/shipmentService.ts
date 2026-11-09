@@ -1,10 +1,7 @@
+import axios from 'axios'
 import type { Page } from '../domain/Page'
 import type { Shipment, ShipmentData, ShipmentStatus } from '../domain/Shipment'
-import { withCurrentStatus } from '../mocks/currentStatus'
-import { today } from '../mocks/dates'
-import { ordersMock } from '../mocks/ordersMock'
-import { shipmentsMock } from '../mocks/shipmentsMock'
-import { matchesSearch } from './matchesSearch'
+import { REST_SERVER_URL } from './constants'
 
 export const PAGE_SIZE = 10
 
@@ -14,68 +11,89 @@ export type ShipmentFilters = {
   status?: ShipmentStatus
 }
 
+type ShipmentDTO = {
+  id: number
+  trackingNumber: string
+  client: string
+  destination: string
+  address: string
+  product: string
+  carrierId: number
+  status: ShipmentStatus
+  arrivalDate: string
+  deliveredDate: string | null
+}
+
+const STATUS_VALUES: Record<ShipmentStatus, string> = {
+  'En camino': 'IN_TRANSIT',
+  Demorado: 'DELAYED',
+  Entregado: 'DELIVERED',
+}
+
+const toShipment = (dto: ShipmentDTO): Shipment => ({
+  id: dto.id,
+  trackingNumber: dto.trackingNumber,
+  customer: dto.client,
+  address: dto.address,
+  locality: dto.destination,
+  product: dto.product,
+  carrierId: dto.carrierId,
+  status: dto.status,
+  estimatedDate: dto.arrivalDate,
+  deliveredDate: dto.deliveredDate,
+})
+
+const toBody = (data: ShipmentData) => ({
+  client: data.customer,
+  destination: data.locality,
+  address: data.address,
+  product: data.product,
+  carrierId: data.carrierId,
+  arrivalDate: data.estimatedDate,
+})
+
 class ShipmentService {
   async getPage({
     page = 1,
     search = '',
     status,
   }: ShipmentFilters = {}): Promise<Page<Shipment>> {
-    const filtered = shipmentsMock
-      .map(withCurrentStatus)
-      .filter((shipment) => matchesSearch(shipment, search))
-      .filter((shipment) => !status || shipment.status === status)
-    const start = (page - 1) * PAGE_SIZE
-
-    return structuredClone({
-      items: filtered.slice(start, start + PAGE_SIZE),
-      page,
-      totalPages: Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)),
+    const {data} = await axios.get<Page<ShipmentDTO>>(`${REST_SERVER_URL}/envios`, {
+      params: {
+        page,
+        size: PAGE_SIZE,
+        search: search || undefined,
+        status: status ? STATUS_VALUES[status] :
+        undefined,
+      },
     })
+    return { ...data, items: data.items.map(toShipment)}
   }
 
   async getById(id: number): Promise<Shipment> {
-    return structuredClone(withCurrentStatus(this.find(id)))
+    const { data } = await axios.get<ShipmentDTO>(`${REST_SERVER_URL}/envios/${id}`)
+    return toShipment(data)
   }
 
   async createFromOrder(
     orderId: number,
     data: ShipmentData,
   ): Promise<Shipment> {
-    const orderIndex = ordersMock.findIndex((order) => order.id === orderId)
-    if (orderIndex === -1) throw new Error('No se encontró el pedido')
+      const { data: created } = await axios.post<ShipmentDTO>(`${REST_SERVER_URL}/envios`, toBody(data))
+      // TO DO
+      //removePendingOrder(orderId)
+      return toShipment(created)
 
-    const nextId =
-      Math.max(0, ...shipmentsMock.map((shipment) => shipment.id)) + 1
-    const shipment: Shipment = {
-      ...data,
-      id: nextId,
-      status: 'En camino',
-      deliveredDate: null,
-    }
-    shipmentsMock.push(shipment)
-    ordersMock.splice(orderIndex, 1)
-    return structuredClone(withCurrentStatus(shipment))
   }
 
   async update(id: number, data: ShipmentData): Promise<Shipment> {
-    const shipment = Object.assign(this.find(id), data)
-    return structuredClone(withCurrentStatus(shipment))
+    const { data: updated } = await axios.put<ShipmentDTO>(`${REST_SERVER_URL}/envios/${id}`, toBody(data))
+    return toShipment(updated)
   }
 
   async deliver(id: number): Promise<Shipment> {
-    const shipment = this.find(id)
-    if (shipment.status === 'Entregado') {
-      throw new Error('El envío ya fue entregado')
-    }
-    shipment.status = 'Entregado'
-    shipment.deliveredDate = today()
-    return structuredClone(shipment)
-  }
-
-  private find(id: number): Shipment {
-    const shipment = shipmentsMock.find((shipment) => shipment.id === id)
-    if (!shipment) throw new Error('No se encontró el envío')
-    return shipment
+    const { data } = await axios.patch<ShipmentDTO>(`${REST_SERVER_URL}/envios/${id}/entrega`)
+    return toShipment(data)
   }
 }
 
