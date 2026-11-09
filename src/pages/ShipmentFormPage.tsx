@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useOnInit } from '../hooks/useOnInit'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { FormLayout } from '../components/form/FormLayout/FormLayout'
 import { ShipmentForm } from '../components/shipments/ShipmentForm/ShipmentForm'
@@ -23,17 +24,15 @@ export function ShipmentFormPage() {
   const state = useLocation().state as NewShipmentState
 
 
-  useEffect(() => {
-    Promise.all([
-      carrierService.getAll(),
-      isEdit ? shipmentService.getById(Number(id)) : null 
-    ])
-      .then(([carriers, shipment]) => {
-        setCarriers(carriers)
-        setShipment(shipment)
-      })
-      .catch(() => setError('No se pudieron cargar los datos del envío'))
-  }, [id, isEdit])
+    useOnInit(async () => {
+      try {
+        setCarriers(await carrierService.getAll())
+        if (!isEdit) return
+        setShipment(await shipmentService.getById(Number(id)))
+      } catch (e) {
+        setError(getErrorMesagge(e))
+      }
+    })
 
   const initialValues = isEdit 
     ? shipment && fromShipment(shipment)
@@ -56,9 +55,9 @@ export function ShipmentFormPage() {
 
   return (
       <FormLayout
-        title="Nuevo envío"
-        backTo="/pendientes"
-        backLabel="Volver a pendientes"
+        title={isEdit ? 'Editar envío' : 'Nuevo envío'}
+        backTo={backTo}
+        backLabel={isEdit ? 'Volver a envíos' : 'Volver a pendientes'}
         error={error}
       >
         {!isEdit && !state && (

@@ -29,8 +29,7 @@ export function CarrierFormPage() {
   })
 
   const handleChange = (field: CarrierField, value: string) => {
-    carrier[field] = value
-    setCarrier(Object.assign(new Carrier(), carrier))
+    setCarrier(Object.assign(new Carrier(), carrier, { [field]: value }))
   }
 
   const handleSubmit = async () => {

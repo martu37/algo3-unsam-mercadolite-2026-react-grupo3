@@ -1,4 +1,4 @@
-import {useEffect, useState } from 'react'
+import { useState } from 'react'
 import Alert from '@mui/material/Alert'
 import MenuItem from '@mui/material/MenuItem'
 import Pagination from '@mui/material/Pagination'
@@ -30,42 +30,40 @@ export function Shipments() {
 
   const [statuses, setStatuses] = useState<Status[]>([])
 
-  useOnInit(() => {
-    carrierService
-      .getAll()
-      .then(setCarriers)
-      .catch(() => setError('No se pudieron cargar los transportistas'))
+    const loadPage = async (page: number, search: string, status: ShipmentStatus | '') => {
+      try {
+        setShipmentPage(await shipmentService.getPage({ page, search, status: status || undefined }))
+      } catch (e) {
+        setError(getErrorMesagge(e))
+      }
+    }
+
+    useOnInit(async () => {
+        try {
+      setCarriers(await carrierService.getAll())
+      setStatuses(await statusService.getAll())
+    } catch (e) {
+      setError(getErrorMesagge(e))
+    }
+    await loadPage(1, '', '')
   })
 
-  useOnInit(async () => {
-  try {
-    setStatuses(await statusService.getAll())
-  } catch (e) {
-    setError(getErrorMesagge(e))
-  }
-})
-
-  useEffect(() => {
-    let ignore = false
-    shipmentService
-      .getPage({ page, search, status: status || undefined })
-      .then((result) => {
-        if (!ignore) setShipmentPage(result)
-      })
-      .catch(() => setError('No se pudieron cargar los envíos'))
-    return () => {
-      ignore = true
-    }
-  }, [page, search, status])
 
   const handleSearch = (value: string) => {
     setSearch(value)
     setPage(1)
+    loadPage(1, value, status)
   }
-
+  
   const handleStatus = (value: ShipmentStatus | '') => {
     setStatus(value)
     setPage(1)
+    loadPage(1, search, value)
+  }
+
+  const handlePage = (value: number) => {
+    setPage(value)
+    loadPage(value, search, status)
   }
 
   const handleDeliver = async (shipment: Shipment) => {
@@ -77,8 +75,8 @@ export function Shipments() {
           item.id === delivered.id ? delivered : item,
         ),
       })
-    } catch {
-      setError(`No se pudo entregar el envío ${shipment.trackingNumber}`)
+    } catch (e){
+      setError(getErrorMesagge(e))
     }
   }
 
@@ -122,7 +120,7 @@ export function Shipments() {
         <Pagination
           count={shipmentPage.totalPages}
           page={page}
-          onChange={(_, value) => setPage(value)}
+          onChange={(_, value) => handlePage(value)}
           className={styles.pagination}
         />
       </SectionCard>
