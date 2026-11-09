@@ -62,7 +62,7 @@ class ShipmentService {
       params: {
         page,
         size: PAGE_SIZE,
-        search: search || undefined,
+        searchParam: search || undefined,
         status: status ? STATUS_VALUES[status] :
         undefined,
       },
