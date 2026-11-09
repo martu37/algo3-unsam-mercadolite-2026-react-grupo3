@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useOnInit } from '../hooks/useOnInit'
 import Alert from '@mui/material/Alert'
 import List from '@mui/material/List'
 import { DashboardGrid } from '../components/dashboard/DashboardGrid/DashboardGrid'
@@ -9,25 +10,27 @@ import { SectionCard } from '../components/ui/SectionCard/SectionCard'
 import type { DashboardSummary } from '../domain/DashboardSummary'
 import { dashboardService } from '../services/dashboardService'
 import { formatDayMonth } from '../utils/dates'
+import { getErrorMesagge } from '../utils/errorHandling'
 
 const formatDays = (days: number) => `${days} ${days === 1 ? 'día' : 'días'}`
 
 export function Dashboard() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState('')
 
-  useEffect(() => {
-    dashboardService
-      .getSummary()
-      .then(setSummary)
-      .catch(() => setError(true))
-  }, [])
+  useOnInit(async () => {
+    try {
+      setSummary(await dashboardService.getSummary())
+    } catch (e) {
+      setError(getErrorMesagge(e))
+    }
+  })
 
   return (
     <>
       <PageTitle>Resumen</PageTitle>
 
-      {error && <Alert severity="error">No se pudo cargar el resumen</Alert>}
+      {error && <Alert severity="error">{error}</Alert>}
 
       {summary && (
         <>

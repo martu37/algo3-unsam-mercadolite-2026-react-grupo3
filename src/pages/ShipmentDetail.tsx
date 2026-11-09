@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useOnInit } from '../hooks/useOnInit'
+import { getErrorMesagge } from '../utils/errorHandling'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import { Link, useParams } from 'react-router'
@@ -19,14 +21,18 @@ export function ShipmentDetail() {
   const [carriers, setCarriers] = useState<Carrier[]>([])
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    Promise.all([shipmentService.getById(id), carrierService.getAll()])
-      .then(([shipment, carriers]) => {
+    useOnInit(async () => {
+      try {
+        const [shipment, carriers] = await Promise.all([
+          shipmentService.getById(id),
+          carrierService.getAll(),
+        ])
         setShipment(shipment)
         setCarriers(carriers)
-      })
-      .catch(() => setError('No se encontró el envío'))
-  }, [id])
+      } catch (e) {
+        setError(getErrorMesagge(e))
+      }
+    })
 
   const carrierName = (carrierId: number) =>
     carriers.find((carrier) => carrier.id === carrierId)?.name ?? '-'
