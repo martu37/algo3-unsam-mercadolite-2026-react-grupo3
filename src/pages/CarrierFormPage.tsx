@@ -1,35 +1,49 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { CarrierForm } from '../components/carriers/CarrierForm/CarrierForm'
+import { CarrierForm, type CarrierField } from '../components/carriers/CarrierForm/CarrierForm'
 import { FormLayout } from '../components/form/FormLayout/FormLayout'
-import type { Carrier, CarrierData } from '../domain/Carrier'
-import { EMPTY_CARRIER } from '../forms/carrierForm'
+import { Carrier } from '../domain/Carrier'
+import type { Status } from '../domain/Status'
+import type { ValidationError } from '../domain/ValidationError'
+import { useOnInit } from '../hooks/useOnInit'
 import { carrierService } from '../services/carrierService'
 import { getErrorMesagge } from '../utils/errorHandling'
-import { fromCarrier } from '../forms/carrierForm'
-
 
 export function CarrierFormPage() {
   const navigate = useNavigate()
   const { id } = useParams()
   const isEdit = id !== undefined
-  const [carrier, setCarrier] = useState<Carrier | null>(null)
+  const [carrier, setCarrier] = useState(new Carrier())
+  const [statuses, setStatuses] = useState<Status[]>([])
+  const [errors, setErrors] = useState<ValidationError[]>([])
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    if(!isEdit) return
-    carrierService
-      .getById(Number(id))
-      .then(setCarrier)
-      .catch(() => setError('No se encontró el transportista'))
-  }, [id, isEdit])
-
-  const handleSubmit = async (data: CarrierData) => {
+  useOnInit(async () => {
     try {
-      await(isEdit
-        ? await carrierService.update(Number(id), data)
-        : await carrierService.create(data)
-      )
+      setStatuses(await carrierService.getStatuses())
+      if (!isEdit) return
+      setCarrier(await carrierService.getById(Number(id)))
+    } catch (e) {
+      setError(getErrorMesagge(e))
+    }
+  })
+
+  const handleChange = (field: CarrierField, value: string) => {
+    carrier[field] = value
+    setCarrier(Object.assign(new Carrier(), carrier))
+  }
+
+  const handleSubmit = async () => {
+    const validationErrors = carrier.validate()
+    setErrors(validationErrors)
+    if (validationErrors.length > 0) return
+
+    try {
+      if (isEdit) {
+        await carrierService.update(carrier)
+      } else {
+        await carrierService.create(carrier)
+      }
       navigate('/transportistas')
     } catch (e) {
       setError(getErrorMesagge(e))
@@ -43,12 +57,14 @@ export function CarrierFormPage() {
       backLabel="Volver a transportistas"
       error={error}
     >
-      {(!isEdit || carrier) && (
       <CarrierForm
-        key={id ?? 'nuevo'}
-        initialValues={carrier ? fromCarrier(carrier) : EMPTY_CARRIER}
-        onSubmit={handleSubmit} />
-      )}
+        carrier={carrier}
+        statuses={statuses}
+        errors={errors}
+        cancelTo="/transportistas"
+        onChange={handleChange}
+        onSubmit={handleSubmit}
+      />
     </FormLayout>
   )
 }

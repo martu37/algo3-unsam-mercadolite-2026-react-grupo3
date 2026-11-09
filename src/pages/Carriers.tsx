@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useOnInit } from '../hooks/useOnInit'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import { Link } from 'react-router'
@@ -16,12 +17,13 @@ export function Carriers() {
   const [toDelete, setToDelete] = useState<Carrier | null>(null)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    carrierService
-      .getAll()
-      .then(setCarriers)
-      .catch(() => setError('No se pudieron cargar los transportistas'))
-  }, [])
+    useOnInit(async () => {
+      try {
+        setCarriers(await carrierService.getAll())
+      } catch (e) {
+        setError(getErrorMesagge(e))
+      }
+    })
 
   const handleDelete = async () => {
     if (!toDelete) return
