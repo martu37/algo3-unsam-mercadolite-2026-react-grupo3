@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useOnInit } from '../hooks/useOnInit'
 import Alert from '@mui/material/Alert'
 import { useNavigate } from 'react-router'
@@ -18,11 +18,17 @@ export function PendingOrders() {
   const [carriers, setCarriers] = useState<Carrier[]>([])
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
+  const lastSearch = useRef('')
 
-    const loadOrders = async (search: string) => {
+  const loadOrders = async (search: string) => {
+    lastSearch.current = search
     try {
-      setOrders(await orderService.getPending(search))
+      const result = await orderService.getPending(search)
+      if (search !== lastSearch.current) return
+      setOrders(result)
+      setError('')
     } catch (e) {
+      if(search !== lastSearch.current) return
       setError(getErrorMesagge(e))
     }
   }

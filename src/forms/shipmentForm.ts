@@ -13,20 +13,30 @@ export type ShipmentFormValues = {
   estimatedDate: string
 }
 
-const TRACKING_NUMBER_FORMAT = /^AR-\d{6}$/
+const splitDestination = (destination: string): { address: string; locality: string } => {
+  const separator = destination.lastIndexOf(', ')
+  if (separator < 0) return { address: '', locality: destination }
+  return {
+    address: destination.slice(0, separator),
+    locality: destination.slice(separator + 2),
+  }
+}
 
 export const fromOrder = (
   order: Order,
   carrierId?: number,
-): ShipmentFormValues => ({
-  trackingNumber: order.trackingNumber,
-  customer: order.customer,
-  address: '',
-  locality: order.destination,
-  product: order.product,
-  carrierId: carrierId ? String(carrierId) : '',
-  estimatedDate: '',
-})
+): ShipmentFormValues => {
+  const { address, locality } = splitDestination(order.destination)
+  return {
+    trackingNumber: order.trackingNumber,
+    customer: order.customer,
+    address,
+    locality,
+    product: order.product,
+    carrierId: carrierId ? String(carrierId) : '',
+    estimatedDate: '',
+  }
+}
 
 export const fromShipment = (shipment: Shipment): ShipmentFormValues => ({
   trackingNumber: shipment.trackingNumber,
@@ -54,11 +64,6 @@ export function validateShipment(
 ): FormErrors<ShipmentFormValues> {
   const errors: FormErrors<ShipmentFormValues> = {}
 
-  if (isBlank(values.trackingNumber)) {
-    errors.trackingNumber = 'Ingresá el número de seguimiento'
-  } else if (!TRACKING_NUMBER_FORMAT.test(values.trackingNumber.trim())) {
-    errors.trackingNumber = 'Usá el formato AR-000000'
-  }
   if (isBlank(values.customer)) errors.customer = 'Ingresá el cliente'
   if (isBlank(values.address)) errors.address = 'Ingresá la dirección'
   if (isBlank(values.locality)) errors.locality = 'Ingresá la localidad'

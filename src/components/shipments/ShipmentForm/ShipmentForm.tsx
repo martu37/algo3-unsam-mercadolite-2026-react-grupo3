@@ -34,7 +34,7 @@ export function ShipmentForm({
       onSubmit={handleSubmit((values) => onSubmit(toShipmentData(values)))}
     >
       <div className={styles.fields}>
-        <TextField label="N° de seguimiento" {...field('trackingNumber')} />
+        <TextField label="N° de seguimiento" {...field('trackingNumber')} slotProps={{input: {readOnly: true}}}/>
         <TextField label="Cliente" {...field('customer')} />
         <TextField label="Dirección" {...field('address')} />
         <TextField label="Localidad" {...field('locality')} />
