@@ -1,0 +1,11 @@
+.container {
+  min-width: 0;
+}
+
+.container tbody tr {
+  vertical-align: middle;
+}
+
+.empty {
+  text-align: center;
+}

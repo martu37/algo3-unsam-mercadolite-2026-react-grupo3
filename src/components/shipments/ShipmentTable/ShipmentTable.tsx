@@ -1,59 +1,48 @@
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
+import type { ReactNode } from 'react'
 import type { Carrier } from '../../../domain/Carrier'
 import type { Shipment } from '../../../domain/Shipment'
+import { DataTable, type DataTableColumn } from '../../ui/DataTable/DataTable'
 import { ShipmentRow } from './ShipmentRow'
 
 type ShipmentTableProps = {
   shipments: Shipment[]
   carriers: Carrier[]
   onDeliver: (shipment: Shipment) => void
+  footer?: ReactNode
 }
+
+const columns: DataTableColumn[] = [
+  { id: 'trackingNumber', header: 'N° de seguimiento' },
+  { id: 'customer', header: 'Cliente' },
+  { id: 'destination', header: 'Destino' },
+  { id: 'status', header: 'Estado' },
+  { id: 'carrier', header: 'Transportista' },
+  { id: 'estimatedDate', header: 'Fecha estimada' },
+  { id: 'actions', header: 'Acciones', align: 'right' },
+]
 
 export function ShipmentTable({
   shipments,
   carriers,
   onDeliver,
+  footer,
 }: ShipmentTableProps) {
-  const carrierName = (id: number) =>
-    carriers.find((carrier) => carrier.id === id)?.name ?? '-'
-
   return (
-    <TableContainer>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>N° de seguimiento</TableCell>
-            <TableCell>Cliente</TableCell>
-            <TableCell>Destino</TableCell>
-            <TableCell>Estado</TableCell>
-            <TableCell>Transportista</TableCell>
-            <TableCell>Fecha estimada</TableCell>
-            <TableCell align="right">Acciones</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {shipments.map((shipment) => (
-            <ShipmentRow
-              key={shipment.id}
-              shipment={shipment}
-              carrierName={carrierName(shipment.carrierId)}
-              onDeliver={onDeliver}
-            />
-          ))}
-          {shipments.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={7} align="center">
-                No hay envíos
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </TableContainer>
+    <DataTable
+      items={shipments}
+      columns={columns}
+      emptyMessage="No hay envíos"
+      footer={footer}
+      renderRow={(shipment) => (
+        <ShipmentRow
+          shipment={shipment}
+          carrierName={
+            carriers.find((carrier) => carrier.id === shipment.carrierId)
+              ?.name ?? '-'
+          }
+          onDeliver={onDeliver}
+        />
+      )}
+    />
   )
 }

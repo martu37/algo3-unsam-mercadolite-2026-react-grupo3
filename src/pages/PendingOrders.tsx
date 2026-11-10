@@ -2,10 +2,9 @@ import { useRef, useState } from 'react'
 import { useOnInit } from '../hooks/useOnInit'
 import Alert from '@mui/material/Alert'
 import { useNavigate } from 'react-router'
-import { OrderTable } from '../components/orders/OrderTable/OrderTable'
+import { PendingOrdersTable } from '../components/orders/PendingOrdersTable/PendingOrdersTable'
 import { PageTitle } from '../components/ui/PageTitle/PageTitle'
 import { SearchBar } from '../components/ui/SearchBar/SearchBar'
-import { SectionCard } from '../components/ui/SectionCard/SectionCard'
 import type { Carrier } from '../domain/Carrier'
 import type { Order } from '../domain/Order'
 import { carrierService } from '../services/carrierService'
@@ -28,7 +27,7 @@ export function PendingOrders() {
       setOrders(result)
       setError('')
     } catch (e) {
-      if(search !== lastSearch.current) return
+      if (search !== lastSearch.current) return
       setError(getErrorMesagge(e))
     }
   }
@@ -63,13 +62,11 @@ export function PendingOrders() {
         <Alert severity="error">No se pudieron cargar los pedidos</Alert>
       )}
 
-      <SectionCard disablePadding>
-        <OrderTable
-          orders={orders}
-          carriers={carriers}
-          onConfirm={handleConfirm}
-        />
-      </SectionCard>
+      <PendingOrdersTable
+        orders={orders}
+        carriers={carriers}
+        onConfirm={handleConfirm}
+      />
     </>
   )
 }

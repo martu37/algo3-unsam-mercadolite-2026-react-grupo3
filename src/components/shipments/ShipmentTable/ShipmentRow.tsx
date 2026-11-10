@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TableCell from '@mui/material/TableCell'
 import TableRow from '@mui/material/TableRow'
@@ -31,7 +32,7 @@ export function ShipmentRow({
       <TableCell>{carrierName}</TableCell>
       <TableCell>{formatDate(shipment.estimatedDate)}</TableCell>
       <TableCell align="right">
-        <div className={styles.links}>
+        <Box className={styles.links}>
           <Button
             component={Link}
             to={`/envios/${shipment.id}`}
@@ -48,7 +49,7 @@ export function ShipmentRow({
           >
             Editar
           </Button>
-        </div>
+        </Box>
         {shipment.status !== 'Entregado' && (
           <Button
             variant="contained"

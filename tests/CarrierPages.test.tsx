@@ -1,11 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import type { Carrier } from '../src/domain/Carrier'
+import { Carrier } from '../src/domain/Carrier'
+import { Status } from '../src/domain/Status'
 import { carriersMock } from '../src/mocks/carriersMock'
 import { Carriers } from '../src/pages/Carriers'
-import { EditCarrier } from '../src/pages/EditCarrier'
-import { NewCarrier } from '../src/pages/CarrierFormPage'
+import { CarrierFormPage } from '../src/pages/CarrierFormPage'
 import { carrierService } from '../src/services/carrierService'
 
 const renderAt = (path: string) =>
@@ -13,8 +13,8 @@ const renderAt = (path: string) =>
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="transportistas" element={<Carriers />} />
-        <Route path="transportistas/nuevo" element={<NewCarrier />} />
-        <Route path="transportistas/:id/editar" element={<EditCarrier />} />
+        <Route path="transportistas/nuevo" element={<CarrierFormPage />} />
+        <Route path="transportistas/:id/editar" element={<CarrierFormPage />} />
       </Routes>
     </MemoryRouter>,
   )
@@ -25,7 +25,11 @@ const rowOf = async (name: string) =>
 let carriers: Carrier[]
 
 beforeEach(() => {
-  carriers = structuredClone(carriersMock)
+  carriers = carriersMock.map((carrier) => Carrier.fromJson(carrier.toJSON()))
+  vi.spyOn(carrierService, 'getStatuses').mockResolvedValue([
+    Status.fromJson({ value: 'ACTIVE', description: 'Activo' }),
+    Status.fromJson({ value: 'INACTIVE', description: 'Inactivo' }),
+  ])
   vi.spyOn(carrierService, 'getAll').mockImplementation(async () => carriers)
   vi.spyOn(carrierService, 'getById').mockImplementation(async (id) =>
     carriers.find((carrier) => carrier.id === id)!,
@@ -79,7 +83,7 @@ test('canceling the dialog does not delete the carrier', async () => {
 
 test('creating a carrier validates the fields and then lists it', async () => {
   vi.spyOn(carrierService, 'create').mockImplementation(async (data) => {
-    const carrier = { ...data, id: 6 }
+    const carrier = Carrier.fromJson({ ...data.toJSON(), id: 6 })
     carriers.push(carrier)
     return carrier
   })
@@ -110,4 +114,44 @@ test('editing a carrier with a repeated name shows the error', async () => {
   expect(
     await screen.findByText('Ya existe un transportista con el nombre OCA'),
   ).toBeTruthy()
+})
+
+test('confirming deletion removes only the chosen carrier', async () => {
+  vi.spyOn(carrierService, 'delete').mockResolvedValue()
+  renderAt('/transportistas')
+  const row = await rowOf('Cruz del Sur')
+
+  await userEvent.click(within(row).getByRole('button', { name: 'Eliminar' }))
+  await userEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: 'Eliminar',
+    }),
+  )
+
+  expect(carrierService.delete).toHaveBeenCalledWith(5)
+  expect(await screen.findByText('Andreani')).toBeTruthy()
+  expect(screen.queryByText('Cruz del Sur')).toBeNull()
+})
+
+test('keeps the edit link for each carrier', async () => {
+  renderAt('/transportistas')
+  const row = await rowOf('Cruz del Sur')
+
+  expect(
+    within(row).getByRole('link', { name: 'Editar' }).getAttribute('href'),
+  ).toBe('/transportistas/5/editar')
+})
+
+test('shows the carriers empty message across its five columns', async () => {
+  carriers = []
+  renderAt('/transportistas')
+
+  expect(
+    (
+      await screen.findByRole('cell', { name: 'No hay transportistas' })
+    ).getAttribute('colspan'),
+  ).toBe('5')
+  expect(
+    screen.getAllByRole('columnheader').map((cell) => cell.textContent),
+  ).toEqual(['Nombre', 'Teléfono', 'Cobertura', 'Estado', 'Acciones'])
 })
