@@ -50,7 +50,7 @@ export function ShipmentRow({
             Editar
           </Button>
         </Box>
-        {shipment.status !== 'Entregado' && (
+        {!shipment.isDelivered() && (
           <Button
             variant="contained"
             size="small"
