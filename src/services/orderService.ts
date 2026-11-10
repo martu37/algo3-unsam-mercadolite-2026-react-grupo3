@@ -1,18 +1,18 @@
+import axios from 'axios'
 import type { Order } from '../domain/Order'
-import { ordersMock } from '../mocks/ordersMock'
-import { matchesSearch } from './matchesSearch'
+import { REST_SERVER_URL } from './constants'
 
 class OrderService {
   async getPending(search = ''): Promise<Order[]> {
-    return structuredClone(
-      ordersMock.filter((order) => matchesSearch(order, search)),
-    )
+    const { data } = await axios.get<Order[]>(`${REST_SERVER_URL}/pedidos`, {
+      params: { searchParam: search || undefined },
+    })
+    return data
   }
 
   async getById(id: number): Promise<Order> {
-    const order = ordersMock.find((order) => order.id === id)
-    if (!order) throw new Error('No se encontró el pedido')
-    return structuredClone(order)
+    const { data } = await axios.get<Order>(`${REST_SERVER_URL}/pedidos/${id}`)
+    return data
   }
 }
 

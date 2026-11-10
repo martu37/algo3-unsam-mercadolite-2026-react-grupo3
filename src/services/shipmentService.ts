@@ -79,9 +79,7 @@ class ShipmentService {
     orderId: number,
     data: ShipmentData,
   ): Promise<Shipment> {
-      const { data: created } = await axios.post<ShipmentDTO>(`${REST_SERVER_URL}/envios`, toBody(data))
-      // TO DO
-      //removePendingOrder(orderId)
+      const { data: created } = await axios.post<ShipmentDTO>(`${REST_SERVER_URL}/envios`, { ...toBody(data), orderId })
       return toShipment(created)
 
   }
