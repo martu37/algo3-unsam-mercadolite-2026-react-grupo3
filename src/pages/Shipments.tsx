@@ -6,7 +6,6 @@ import TextField from '@mui/material/TextField'
 import { ShipmentTable } from '../components/shipments/ShipmentTable/ShipmentTable'
 import { PageTitle } from '../components/ui/PageTitle/PageTitle'
 import { SearchBar } from '../components/ui/SearchBar/SearchBar'
-import { SectionCard } from '../components/ui/SectionCard/SectionCard'
 import type { Carrier } from '../domain/Carrier'
 import type { Page } from '../domain/Page'
 import type { Shipment, ShipmentStatus } from '../domain/Shipment'
@@ -30,16 +29,26 @@ export function Shipments() {
 
   const [statuses, setStatuses] = useState<Status[]>([])
 
-    const loadPage = async (page: number, search: string, status: ShipmentStatus | '') => {
-      try {
-        setShipmentPage(await shipmentService.getPage({ page, search, status: status || undefined }))
-      } catch (e) {
-        setError(getErrorMesagge(e))
-      }
+  const loadPage = async (
+    page: number,
+    search: string,
+    status: ShipmentStatus | '',
+  ) => {
+    try {
+      setShipmentPage(
+        await shipmentService.getPage({
+          page,
+          search,
+          status: status || undefined,
+        }),
+      )
+    } catch (e) {
+      setError(getErrorMesagge(e))
     }
+  }
 
-    useOnInit(async () => {
-        try {
+  useOnInit(async () => {
+    try {
       setCarriers(await carrierService.getAll())
       setStatuses(await statusService.getAll())
     } catch (e) {
@@ -48,13 +57,12 @@ export function Shipments() {
     await loadPage(1, '', '')
   })
 
-
   const handleSearch = (value: string) => {
     setSearch(value)
     setPage(1)
     loadPage(1, value, status)
   }
-  
+
   const handleStatus = (value: ShipmentStatus | '') => {
     setStatus(value)
     setPage(1)
@@ -75,7 +83,7 @@ export function Shipments() {
           item.id === delivered.id ? delivered : item,
         ),
       })
-    } catch (e){
+    } catch (e) {
       setError(getErrorMesagge(e))
     }
   }
@@ -111,19 +119,19 @@ export function Shipments() {
         </Alert>
       )}
 
-      <SectionCard disablePadding>
-        <ShipmentTable
-          shipments={shipmentPage.items}
-          carriers={carriers}
-          onDeliver={handleDeliver}
-        />
-        <Pagination
-          count={shipmentPage.totalPages}
-          page={page}
-          onChange={(_, value) => handlePage(value)}
-          className={styles.pagination}
-        />
-      </SectionCard>
+      <ShipmentTable
+        shipments={shipmentPage.items}
+        carriers={carriers}
+        onDeliver={handleDeliver}
+        footer={
+          <Pagination
+            count={shipmentPage.totalPages}
+            page={page}
+            onChange={(_, value) => handlePage(value)}
+            className={styles.pagination}
+          />
+        }
+      />
     </>
   )
 }

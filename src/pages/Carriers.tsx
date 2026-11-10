@@ -6,7 +6,6 @@ import { Link } from 'react-router'
 import { CarrierTable } from '../components/carriers/CarrierTable/CarrierTable'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog/ConfirmDialog'
 import { PageTitle } from '../components/ui/PageTitle/PageTitle'
-import { SectionCard } from '../components/ui/SectionCard/SectionCard'
 import type { Carrier } from '../domain/Carrier'
 import { carrierService } from '../services/carrierService'
 import { getErrorMesagge } from '../utils/errorHandling'
@@ -17,13 +16,13 @@ export function Carriers() {
   const [toDelete, setToDelete] = useState<Carrier | null>(null)
   const [error, setError] = useState('')
 
-    useOnInit(async () => {
-      try {
-        setCarriers(await carrierService.getAll())
-      } catch (e) {
-        setError(getErrorMesagge(e))
-      }
-    })
+  useOnInit(async () => {
+    try {
+      setCarriers(await carrierService.getAll())
+    } catch (e) {
+      setError(getErrorMesagge(e))
+    }
+  })
 
   const handleDelete = async () => {
     if (!toDelete) return
@@ -59,9 +58,7 @@ export function Carriers() {
         </Alert>
       )}
 
-      <SectionCard disablePadding>
-        <CarrierTable carriers={carriers} onDelete={setToDelete} />
-      </SectionCard>
+      <CarrierTable carriers={carriers} onDelete={setToDelete} />
 
       <ConfirmDialog
         open={toDelete !== null}

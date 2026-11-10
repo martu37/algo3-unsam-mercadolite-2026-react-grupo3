@@ -23,11 +23,14 @@ export function OrderRow({ order, carriers, onConfirm }: OrderRowProps) {
       <TableCell>{order.destination}</TableCell>
       <TableCell>{order.product}</TableCell>
       <TableCell>
-        <Select
+        <Select<number | ''>
           size="small"
           displayEmpty
           value={carrierId}
-          onChange={(e) => setCarrierId(e.target.value)}
+          onChange={(event) => setCarrierId(event.target.value)}
+          inputProps={{
+            'aria-label': `Transportista para ${order.trackingNumber}`,
+          }}
         >
           <MenuItem value="">Sin asignar</MenuItem>
           {carriers.map((carrier) => (

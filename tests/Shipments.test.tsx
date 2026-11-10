@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { carriersMock } from '../src/mocks/carriersMock'
+import { shipmentsMock } from '../src/mocks/shipmentsMock'
 import { Shipments } from '../src/pages/Shipments'
 import { carrierService } from '../src/services/carrierService'
 import { shipmentService } from '../src/services/shipmentService'
@@ -20,6 +21,11 @@ const rowOf = async (trackingNumber: string) =>
 
 beforeEach(() => {
   vi.spyOn(carrierService, 'getAll').mockResolvedValue(carriersMock)
+  vi.spyOn(shipmentService, 'getPage').mockResolvedValue({
+    items: shipmentsMock.slice(0, 10),
+    page: 1,
+    totalPages: 2,
+  })
   vi.spyOn(statusService, 'getAll').mockResolvedValue([
     Status.fromJson({ value: 'IN_TRANSIT', description: 'En camino' }),
     Status.fromJson({ value: 'DELAYED', description: 'Demorado' }),
@@ -43,24 +49,51 @@ test('goes to the next page', async () => {
   renderShipments()
   await rowOf('AR-100234')
 
+  vi.mocked(shipmentService.getPage).mockResolvedValueOnce({
+    items: shipmentsMock.slice(10),
+    page: 2,
+    totalPages: 2,
+  })
+
   await userEvent.click(screen.getByRole('button', { name: 'Go to page 2' }))
 
   expect(await screen.findByText('AR-100247')).toBeTruthy()
   expect(screen.queryByText('AR-100234')).toBeNull()
+  expect(shipmentService.getPage).toHaveBeenLastCalledWith({
+    page: 2,
+    search: '',
+    status: undefined,
+  })
 })
 
 test('filters by status', async () => {
   renderShipments()
   await rowOf('AR-100234')
 
+  vi.mocked(shipmentService.getPage).mockResolvedValueOnce({
+    items: [{ ...shipmentsMock[6], status: 'Demorado' }],
+    page: 1,
+    totalPages: 1,
+  })
+
   await userEvent.click(screen.getByRole('combobox', { name: 'Estado' }))
   await userEvent.click(screen.getByRole('option', { name: 'Demorado' }))
 
   expect(await screen.findByText('AR-100240')).toBeTruthy()
   expect(screen.queryByText('AR-100234')).toBeNull()
+  expect(shipmentService.getPage).toHaveBeenLastCalledWith({
+    page: 1,
+    search: '',
+    status: 'Demorado',
+  })
 })
 
 test('delivering a shipment updates its status and hides the button', async () => {
+  vi.spyOn(shipmentService, 'deliver').mockResolvedValue({
+    ...shipmentsMock[1],
+    status: 'Entregado',
+    deliveredDate: '2026-11-09',
+  })
   renderShipments()
   const row = await rowOf('AR-100235')
 
@@ -68,10 +101,13 @@ test('delivering a shipment updates its status and hides the button', async () =
 
   expect(await within(row).findByText('Entregado')).toBeTruthy()
   expect(within(row).queryByRole('button', { name: 'Entregar' })).toBeNull()
+  expect(shipmentService.deliver).toHaveBeenCalledWith(shipmentsMock[1].id)
 })
 
 test('shows an error when the delivery fails', async () => {
-  vi.spyOn(shipmentService, 'deliver').mockRejectedValue(new Error())
+  vi.spyOn(shipmentService, 'deliver').mockRejectedValue(
+    new Error('No se pudo entregar el envío AR-100239'),
+  )
   renderShipments()
   const row = await rowOf('AR-100239')
 
@@ -80,4 +116,42 @@ test('shows an error when the delivery fails', async () => {
   expect(
     await screen.findByText('No se pudo entregar el envío AR-100239'),
   ).toBeTruthy()
+})
+
+test('keeps the view and edit links for each shipment', async () => {
+  renderShipments()
+  const row = await rowOf('AR-100234')
+
+  expect(
+    within(row).getByRole('link', { name: 'Ver' }).getAttribute('href'),
+  ).toBe('/envios/1')
+  expect(
+    within(row).getByRole('link', { name: 'Editar' }).getAttribute('href'),
+  ).toBe('/envios/1/editar')
+})
+
+test('shows the shipments empty message across its seven columns', async () => {
+  vi.mocked(shipmentService.getPage).mockResolvedValue({
+    items: [],
+    page: 1,
+    totalPages: 1,
+  })
+  renderShipments()
+
+  expect(
+    (await screen.findByRole('cell', { name: 'No hay envíos' })).getAttribute(
+      'colspan',
+    ),
+  ).toBe('7')
+  expect(
+    screen.getAllByRole('columnheader').map((cell) => cell.textContent),
+  ).toEqual([
+    'N° de seguimiento',
+    'Cliente',
+    'Destino',
+    'Estado',
+    'Transportista',
+    'Fecha estimada',
+    'Acciones',
+  ])
 })
