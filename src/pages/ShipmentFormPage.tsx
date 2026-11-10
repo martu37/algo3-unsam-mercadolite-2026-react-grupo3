@@ -2,15 +2,15 @@ import { useState } from 'react'
 import { useOnInit } from '../hooks/useOnInit'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { FormLayout } from '../components/form/FormLayout/FormLayout'
-import { ShipmentForm } from '../components/shipments/ShipmentForm/ShipmentForm'
+import { ShipmentForm, type ShipmentField} from '../components/shipments/ShipmentForm/ShipmentForm'
 import type { Carrier } from '../domain/Carrier'
-import type { Shipment, ShipmentData } from '../domain/Shipment'
-import { fromOrder, fromShipment } from '../forms/shipmentForm'
+import { Shipment } from '../domain/Shipment'
 import { carrierService } from '../services/carrierService'
 import { shipmentService } from '../services/shipmentService'
 import type { Order } from '../domain/Order'
 import { getErrorMesagge } from '../utils/errorHandling'
 import { Alert } from '@mui/material'
+import type { ValidationError } from '../domain/ValidationError'
 
 type NewShipmentState = { order: Order; carrierId: number } | null
 
@@ -22,33 +22,46 @@ export function ShipmentFormPage() {
   const [carriers, setCarriers] = useState<Carrier[] | null>(null)
   const [error, setError] = useState('')
   const state = useLocation().state as NewShipmentState
+  const [errors, setErrors] = useState<ValidationError[]>([])
+  const [originalDate, setOriginalDate] = useState('')
 
 
-    useOnInit(async () => {
-      try {
-        setCarriers(await carrierService.getAll())
-        if (!isEdit) return
-        setShipment(await shipmentService.getById(Number(id)))
-      } catch (e) {
-        setError(getErrorMesagge(e))
+  useOnInit(async () => {
+    try {
+      setCarriers(await carrierService.getAll())
+      if (isEdit) {
+        const loaded = await shipmentService.getById(Number(id))
+        setShipment(loaded)
+        setOriginalDate(loaded.estimatedDate)
+      } else if (state) {
+        setShipment(Shipment.fromOrder(state.order, state.carrierId))
       }
-    })
+    } catch (e) {
+      setError(getErrorMesagge(e))
+    }
+  })
+  
 
-  const initialValues = isEdit 
-    ? shipment && fromShipment(shipment)
-    : state && fromOrder(state.order, state.carrierId)
-    
   const backTo = isEdit ? '/envios' : '/pendientes'
 
-  const handleSubmit = async (data: ShipmentData) => {
+  const handleChange = (field: ShipmentField, value: string | number) => {
+    setShipment(Object.assign(new Shipment(), shipment, { [field]: value }))
+  }
+
+  const handleSubmit = async () => {
+    if (!shipment) return
+    const validationErrors = shipment.validate(originalDate)
+    setErrors(validationErrors)
+    if (validationErrors.length > 0) return
+
     try {
-      if(isEdit){
-        await shipmentService.update(Number(id), data)
-      }else if(state){
-        await shipmentService.createFromOrder(state.order.id, data)
+      if (isEdit) {
+        await shipmentService.update(shipment)
+      } else if (state) {
+        await shipmentService.createFromOrder(state.order.id, shipment)
       }
-        navigate('/envios')
-    } catch (e){
+      navigate('/envios')
+    } catch (e) {
       setError(getErrorMesagge(e))
     }
   }
@@ -65,12 +78,13 @@ export function ShipmentFormPage() {
             Elegí un pedido desde Pendientes para crear un envío.
           </Alert>
         )}
-        {initialValues && carriers && (
+        {shipment && carriers && (
           <ShipmentForm
-            key={id ?? 'nuevo'}
-            initialValues={initialValues}
+            shipment={shipment}
             carriers={carriers}
+            errors={errors}
             cancelTo={backTo}
+            onChange={handleChange}
             onSubmit={handleSubmit}
           />
         )}
