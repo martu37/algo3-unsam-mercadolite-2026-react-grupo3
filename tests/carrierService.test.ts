@@ -1,7 +1,8 @@
 import axios from 'axios'
+import { Carrier } from '../src/domain/Carrier'
 import { carrierService } from '../src/services/carrierService'
 
-const andreaniDTO = {
+const andreaniJSON = {
   id: 1,
   name: 'Andreani',
   phone: '0810-122-1112',
@@ -10,7 +11,7 @@ const andreaniDTO = {
   statusDescription: 'Activo',
 }
 
-const cruzDelSurDTO = {
+const cruzDelSurJSON = {
   id: 5,
   name: 'Cruz del Sur',
   phone: '0810-222-2789',
@@ -19,37 +20,25 @@ const cruzDelSurDTO = {
   statusDescription: 'Inactivo',
 }
 
-const newCarrier = {
-  name: 'Vía Cargo',
-  phone: '011-5555-1234',
-  coverage: 'Nacional',
-  status: 'Activo' as const,
-}
-
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
-test('gets the carriers with their status description', async () => {
+test('gets the carriers as Carrier objects', async () => {
   const getMock = vi
     .spyOn(axios, 'get')
-    .mockResolvedValueOnce({ data: [andreaniDTO, cruzDelSurDTO] })
+    .mockResolvedValueOnce({ data: [andreaniJSON, cruzDelSurJSON] })
 
   const carriers = await carrierService.getAll()
 
   expect(getMock).toHaveBeenCalledWith('http://localhost:9000/transportistas')
-  expect(carriers[1]).toEqual({
-    id: 5,
-    name: 'Cruz del Sur',
-    phone: '0810-222-2789',
-    coverage: 'Patagonia',
-    status: 'Inactivo',
-  })
+  expect(carriers[1]).toBeInstanceOf(Carrier)
+  expect(carriers[1].statusDescription).toBe('Inactivo')
 })
 
 test('only returns the active carriers for the selects', async () => {
   vi.spyOn(axios, 'get').mockResolvedValueOnce({
-    data: [andreaniDTO, cruzDelSurDTO],
+    data: [andreaniJSON, cruzDelSurJSON],
   })
 
   const carriers = await carrierService.getActive()
@@ -60,47 +49,43 @@ test('only returns the active carriers for the selects', async () => {
 test('gets a carrier by its id', async () => {
   const getMock = vi
     .spyOn(axios, 'get')
-    .mockResolvedValueOnce({ data: cruzDelSurDTO })
+    .mockResolvedValueOnce({ data: cruzDelSurJSON })
 
   const carrier = await carrierService.getById(5)
 
-  expect(getMock).toHaveBeenCalledWith(
-    'http://localhost:9000/transportistas/5',
-  )
+  expect(getMock).toHaveBeenCalledWith('http://localhost:9000/transportistas/5')
+  expect(carrier).toBeInstanceOf(Carrier)
   expect(carrier.name).toBe('Cruz del Sur')
 })
 
-test('creates a carrier sending the status value', async () => {
+test('creates a carrier sending its JSON', async () => {
+  const newCarrier = Carrier.fromJson({ ...andreaniJSON, id: 0, name: 'Vía Cargo' })
   const postMock = vi.spyOn(axios, 'post').mockResolvedValueOnce({
-    data: { ...andreaniDTO, ...newCarrier, id: 6, status: 'ACTIVE' },
+    data: { ...newCarrier.toJSON(), id: 6 },
   })
 
   const carrier = await carrierService.create(newCarrier)
 
   expect(postMock).toHaveBeenCalledWith(
     'http://localhost:9000/transportistas',
-    { ...newCarrier, status: 'ACTIVE' },
+    newCarrier.toJSON(),
   )
   expect(carrier.id).toBe(6)
 })
 
-test('updates a carrier by its id', async () => {
+test('updates a carrier using its id', async () => {
+  const carrier = Carrier.fromJson(cruzDelSurJSON)
   const putMock = vi.spyOn(axios, 'put').mockResolvedValueOnce({
-    data: { ...cruzDelSurDTO, status: 'ACTIVE', statusDescription: 'Activo' },
+    data: { ...cruzDelSurJSON, status: 'ACTIVE', statusDescription: 'Activo' },
   })
 
-  const carrier = await carrierService.update(5, {
-    name: 'Cruz del Sur',
-    phone: '0810-222-2789',
-    coverage: 'Patagonia',
-    status: 'Activo',
-  })
+  const updated = await carrierService.update(carrier)
 
   expect(putMock).toHaveBeenCalledWith(
     'http://localhost:9000/transportistas/5',
-    expect.objectContaining({ status: 'ACTIVE' }),
+    carrier.toJSON(),
   )
-  expect(carrier.status).toBe('Activo')
+  expect(updated.isActive()).toBe(true)
 })
 
 test('deletes a carrier by its id', async () => {
@@ -110,7 +95,5 @@ test('deletes a carrier by its id', async () => {
 
   await carrierService.delete(5)
 
-  expect(deleteMock).toHaveBeenCalledWith(
-    'http://localhost:9000/transportistas/5',
-  )
+  expect(deleteMock).toHaveBeenCalledWith('http://localhost:9000/transportistas/5')
 })
