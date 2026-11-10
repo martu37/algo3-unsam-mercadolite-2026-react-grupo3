@@ -7,6 +7,7 @@ import { CarrierFormPage } from './pages/CarrierFormPage'
 import { PendingOrders } from './pages/PendingOrders'
 import { ShipmentDetail } from './pages/ShipmentDetail'
 import { Shipments } from './pages/Shipments'
+import { NotFound } from './pages/NotFound'
 
 export default function App() {
   return (
@@ -14,13 +15,18 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
         <Route path="pendientes" element={<PendingOrders />} />
-        <Route path="envios" element={<Shipments />} />
-        <Route path="envios/nuevo" element={<ShipmentFormPage />} />
-        <Route path="envios/:id" element={<ShipmentDetail />} />
-        <Route path="envios/:id/editar" element={<ShipmentFormPage />} />
-        <Route path="transportistas" element={<Carriers />} />
-        <Route path="transportistas/nuevo" element={<CarrierFormPage />} />
-        <Route path="transportistas/:id/editar" element={<CarrierFormPage />} />
+        <Route path="envios">
+          <Route index element={<Shipments />} />
+          <Route path="nuevo" element={<ShipmentFormPage />} />
+          <Route path=":id" element={<ShipmentDetail />} />
+          <Route path=":id/editar" element={<ShipmentFormPage />} />
+        </Route>
+        <Route path="transportistas">
+          <Route index element={<Carriers />} />
+          <Route path="nuevo" element={<CarrierFormPage />} />
+          <Route path=":id/editar" element={<CarrierFormPage />} />
+        </Route>
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )
