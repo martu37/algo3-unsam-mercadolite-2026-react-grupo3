@@ -31,6 +31,10 @@ export class Shipment {
   estimatedDate = ''
   deliveredDate: string | null = null
 
+  isDelivered(): boolean {
+    return this.status === 'Entregado'
+  }
+
 
   static fromOrder(order: Order, carrierId = 0): Shipment {
     const { address, locality } = Shipment.splitDestination(order.destination)

@@ -1,13 +1,14 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
+import { Shipment } from '../src/domain/Shipment'
 import { carriersMock } from '../src/mocks/carriersMock'
-import { shipmentsMock } from '../src/mocks/shipmentsMock'
 import { Shipments } from '../src/pages/Shipments'
 import { carrierService } from '../src/services/carrierService'
 import { shipmentService } from '../src/services/shipmentService'
 import { Status } from '../src/domain/Status'
 import { statusService } from '../src/services/statusService'
+import { createShipmentsFixture } from './fixtures/shipments'
 
 const renderShipments = () =>
   render(
@@ -19,10 +20,13 @@ const renderShipments = () =>
 const rowOf = async (trackingNumber: string) =>
   (await screen.findByText(trackingNumber)).closest('tr')!
 
+let shipments: Shipment[]
+
 beforeEach(() => {
+  shipments = createShipmentsFixture()
   vi.spyOn(carrierService, 'getAll').mockResolvedValue(carriersMock)
   vi.spyOn(shipmentService, 'getPage').mockResolvedValue({
-    items: shipmentsMock.slice(0, 10),
+    items: shipments.slice(0, 10),
     page: 1,
     totalPages: 2,
   })
@@ -50,7 +54,7 @@ test('goes to the next page', async () => {
   await rowOf('AR-100234')
 
   vi.mocked(shipmentService.getPage).mockResolvedValueOnce({
-    items: shipmentsMock.slice(10),
+    items: shipments.slice(10),
     page: 2,
     totalPages: 2,
   })
@@ -71,7 +75,7 @@ test('filters by status', async () => {
   await rowOf('AR-100234')
 
   vi.mocked(shipmentService.getPage).mockResolvedValueOnce({
-    items: [{ ...shipmentsMock[6], status: 'Demorado' }],
+    items: [Object.assign(new Shipment(), shipments[6], { status: 'Demorado' })],
     page: 1,
     totalPages: 1,
   })
@@ -89,11 +93,12 @@ test('filters by status', async () => {
 })
 
 test('delivering a shipment updates its status and hides the button', async () => {
-  vi.spyOn(shipmentService, 'deliver').mockResolvedValue({
-    ...shipmentsMock[1],
-    status: 'Entregado',
-    deliveredDate: '2026-11-09',
-  })
+  vi.spyOn(shipmentService, 'deliver').mockResolvedValue(
+    Object.assign(new Shipment(), shipments[1], {
+      status: 'Entregado',
+      deliveredDate: '2026-11-09',
+    }),
+  )
   renderShipments()
   const row = await rowOf('AR-100235')
 
@@ -101,7 +106,7 @@ test('delivering a shipment updates its status and hides the button', async () =
 
   expect(await within(row).findByText('Entregado')).toBeTruthy()
   expect(within(row).queryByRole('button', { name: 'Entregar' })).toBeNull()
-  expect(shipmentService.deliver).toHaveBeenCalledWith(shipmentsMock[1].id)
+  expect(shipmentService.deliver).toHaveBeenCalledWith(shipments[1].id)
 })
 
 test('shows an error when the delivery fails', async () => {
