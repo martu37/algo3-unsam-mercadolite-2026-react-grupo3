@@ -1,10 +1,10 @@
 import { AxiosError, type AxiosResponse } from 'axios'
-import { getErrorMesagge } from '../src/utils/errorHandling'
+import { getErrorMessage } from '../src/utils/errorHandling'
 
 describe('error handling tests', () => {
   test('should return error message for TS Errors', () => {
     const error = new Error('test error')
-    const errorMessage = getErrorMesagge(error)
+    const errorMessage = getErrorMessage(error)
     expect(errorMessage).toBe('test error')
   })
 
@@ -22,7 +22,7 @@ describe('error handling tests', () => {
       } as unknown as AxiosResponse,
     )
     error.status = 400
-    const errorMessage = getErrorMesagge(error)
+    const errorMessage = getErrorMessage(error)
     expect(errorMessage).toBe('Ya existe un transportista con el nombre OCA')
   })
 
@@ -40,14 +40,14 @@ describe('error handling tests', () => {
       } as unknown as AxiosResponse,
     )
     error.status = 500
-    const errorMessage = getErrorMesagge(error)
+    const errorMessage = getErrorMessage(error)
     expect(errorMessage).toBe(
-      'Ocurrió un error al conectarse al backend. Consulte al administrador del sistema',
+      'No pudimos comunicarnos con el servidor. Intentá de nuevo en unos minutos.',
     )
   })
 
   test('should handle non-Error objects', () => {
-    const errorMessage = getErrorMesagge('some string error')
+    const errorMessage = getErrorMessage('some string error')
     expect(errorMessage).toBe(
       'Ocurrió un error. Consulte al administrador del sistema',
     )
@@ -55,9 +55,9 @@ describe('error handling tests', () => {
 
   test('should return default message for AxiosError without response', () => {
     const error = new AxiosError('Error', 'ERR_BAD_REQUEST')
-    const errorMessage = getErrorMesagge(error)
+    const errorMessage = getErrorMessage(error)
     expect(errorMessage).toBe(
-      'Ocurrió un error al conectarse al backend. Consulte al administrador del sistema',
+      'No pudimos comunicarnos con el servidor. Intentá de nuevo en unos minutos.',
     )
   })
 
@@ -70,7 +70,7 @@ describe('error handling tests', () => {
       { status: 400, data: {} } as unknown as AxiosResponse,
     )
     error.status = 400
-    const errorMessage = getErrorMesagge(error)
+    const errorMessage = getErrorMessage(error)
     expect(errorMessage).toBe('Custom error message')
   })
 })

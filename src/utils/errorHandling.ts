@@ -1,22 +1,27 @@
-import { AxiosError } from "axios"
+import { AxiosError } from 'axios'
 
-export const getErrorMesagge = (error: unknown) => {
+const DEFAULT_ERROR_MESSAGE =
+  'Ocurrió un error. Consulte al administrador del sistema'
+const SERVER_ERROR_MESSAGE =
+  'No pudimos comunicarnos con el servidor. Intentá de nuevo en unos minutos.'
+
+export const getErrorMessage = (error: unknown) => {
   console.error(error)
-  let errorMessage = 'Ocurrió un error. Consulte al administrador del sistema'
-  
+  let errorMessage = DEFAULT_ERROR_MESSAGE
+
   if (error instanceof Error) {
     errorMessage = error.message
   }
   if (error instanceof AxiosError) {
-    const status = error.response?.status ?? error.status ?? 0 
+    const status = error.response?.status ?? error.status ?? 0
     const backendMessage = (
-        error.response?.data as { message?: string } | null | undefined
+      error.response?.data as { message?: string } | null | undefined
     )?.message
 
     errorMessage =
-        status >= 400 && status < 500 
+      status >= 400 && status < 500
         ? (backendMessage ?? errorMessage)
-        : 'Ocurrió un error al conectarse al backend. Consulte al administrador del sistema'
+        : SERVER_ERROR_MESSAGE
   }
   return errorMessage
 }
