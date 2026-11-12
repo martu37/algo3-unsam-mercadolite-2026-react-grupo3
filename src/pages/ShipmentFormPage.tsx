@@ -49,6 +49,7 @@ export function ShipmentFormPage() {
   }
 
   const handleSubmit = async () => {
+    setError('')
     if (!shipment) return
     const validationErrors = shipment.validate(originalDate)
     setErrors(validationErrors)

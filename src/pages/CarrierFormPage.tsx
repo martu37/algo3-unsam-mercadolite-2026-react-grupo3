@@ -33,6 +33,7 @@ export function CarrierFormPage() {
   }
 
   const handleSubmit = async () => {
+    setError('')
     const validationErrors = carrier.validate()
     setErrors(validationErrors)
     if (validationErrors.length > 0) return

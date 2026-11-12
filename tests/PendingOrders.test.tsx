@@ -97,9 +97,7 @@ test('shows an error when the orders cannot be loaded', async () => {
 
   renderPendingOrders()
 
-  expect(
-    await screen.findByText('No se pudieron cargar los pedidos'),
-  ).toBeTruthy()
+  expect(await screen.findByText('Falló la carga')).toBeTruthy()
 })
 
 test('keeps the carrier selection independent for each order', async () => {

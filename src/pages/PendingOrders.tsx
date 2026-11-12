@@ -58,9 +58,7 @@ export function PendingOrders() {
         Pendientes
       </PageTitle>
 
-      {error && (
-        <Alert severity="error">No se pudieron cargar los pedidos</Alert>
-      )}
+      {error && <Alert severity="error">{error}</Alert>}
 
       <PendingOrdersTable
         orders={orders}
