@@ -9,7 +9,7 @@ import type { Carrier } from '../domain/Carrier'
 import type { Order } from '../domain/Order'
 import { carrierService } from '../services/carrierService'
 import { orderService } from '../services/orderService'
-import { getErrorMesagge } from '../utils/errorHandling'
+import { getErrorMessage } from '../utils/errorHandling'
 
 export function PendingOrders() {
   const navigate = useNavigate()
@@ -28,7 +28,7 @@ export function PendingOrders() {
       setError('')
     } catch (e) {
       if (search !== lastSearch.current) return
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   }
 
@@ -36,7 +36,7 @@ export function PendingOrders() {
     try {
       setCarriers(await carrierService.getActive())
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
     await loadOrders('')
   })

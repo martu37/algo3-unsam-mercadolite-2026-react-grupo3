@@ -15,7 +15,7 @@ import styles from './Shipments.module.css'
 import { useOnInit } from '../hooks/useOnInit'
 import { statusService } from '../services/statusService'
 import type { Status } from '../domain/Status'
-import { getErrorMesagge } from '../utils/errorHandling'
+import { getErrorMessage } from '../utils/errorHandling'
 
 const EMPTY_PAGE: Page<Shipment> = { items: [], page: 1, totalPages: 1 }
 
@@ -43,7 +43,7 @@ export function Shipments() {
         }),
       )
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   }
 
@@ -52,7 +52,7 @@ export function Shipments() {
       setCarriers(await carrierService.getAll())
       setStatuses(await statusService.getAll())
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
     await loadPage(1, '', '')
   })
@@ -84,7 +84,7 @@ export function Shipments() {
         ),
       })
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   }
 

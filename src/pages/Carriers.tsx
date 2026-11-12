@@ -8,7 +8,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog/ConfirmDialog'
 import { PageTitle } from '../components/ui/PageTitle/PageTitle'
 import type { Carrier } from '../domain/Carrier'
 import { carrierService } from '../services/carrierService'
-import { getErrorMesagge } from '../utils/errorHandling'
+import { getErrorMessage } from '../utils/errorHandling'
 import styles from './Carriers.module.css'
 
 export function Carriers() {
@@ -20,7 +20,7 @@ export function Carriers() {
     try {
       setCarriers(await carrierService.getAll())
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   })
 
@@ -32,7 +32,7 @@ export function Carriers() {
       setCarriers(carriers.filter((carrier) => carrier.id !== toDelete.id))
       setError('')
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   }
 

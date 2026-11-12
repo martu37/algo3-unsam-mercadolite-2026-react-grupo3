@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useOnInit } from '../hooks/useOnInit'
-import { getErrorMesagge } from '../utils/errorHandling'
+import { getErrorMessage } from '../utils/errorHandling'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import { Link, useParams } from 'react-router'
@@ -30,7 +30,7 @@ export function ShipmentDetail() {
         setShipment(shipment)
         setCarriers(carriers)
       } catch (e) {
-        setError(getErrorMesagge(e))
+        setError(getErrorMessage(e))
       }
     })
 

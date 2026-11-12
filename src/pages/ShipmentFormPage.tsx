@@ -8,7 +8,7 @@ import { Shipment } from '../domain/Shipment'
 import { carrierService } from '../services/carrierService'
 import { shipmentService } from '../services/shipmentService'
 import type { Order } from '../domain/Order'
-import { getErrorMesagge } from '../utils/errorHandling'
+import { getErrorMessage } from '../utils/errorHandling'
 import { Alert } from '@mui/material'
 import type { ValidationError } from '../domain/ValidationError'
 
@@ -37,7 +37,7 @@ export function ShipmentFormPage() {
         setShipment(Shipment.fromOrder(state.order, state.carrierId))
       }
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   })
   
@@ -62,7 +62,7 @@ export function ShipmentFormPage() {
       }
       navigate('/envios')
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   }
 

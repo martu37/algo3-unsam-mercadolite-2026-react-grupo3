@@ -10,7 +10,7 @@ import { SectionCard } from '../components/ui/SectionCard/SectionCard'
 import type { DashboardSummary } from '../domain/DashboardSummary'
 import { dashboardService } from '../services/dashboardService'
 import { formatDayMonth } from '../utils/dates'
-import { getErrorMesagge } from '../utils/errorHandling'
+import { getErrorMessage } from '../utils/errorHandling'
 
 const formatDays = (days: number) => `${days} ${days === 1 ? 'día' : 'días'}`
 
@@ -22,7 +22,7 @@ export function Dashboard() {
     try {
       setSummary(await dashboardService.getSummary())
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   })
 

@@ -7,7 +7,7 @@ import type { Status } from '../domain/Status'
 import type { ValidationError } from '../domain/ValidationError'
 import { useOnInit } from '../hooks/useOnInit'
 import { carrierService } from '../services/carrierService'
-import { getErrorMesagge } from '../utils/errorHandling'
+import { getErrorMessage } from '../utils/errorHandling'
 
 export function CarrierFormPage() {
   const navigate = useNavigate()
@@ -24,7 +24,7 @@ export function CarrierFormPage() {
       if (!isEdit) return
       setCarrier(await carrierService.getById(Number(id)))
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   })
 
@@ -45,7 +45,7 @@ export function CarrierFormPage() {
       }
       navigate('/transportistas')
     } catch (e) {
-      setError(getErrorMesagge(e))
+      setError(getErrorMessage(e))
     }
   }
 
