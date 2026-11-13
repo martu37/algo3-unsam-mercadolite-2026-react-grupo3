@@ -7,7 +7,7 @@ import { FormActions } from '../../form/FormActions/FormActions'
 import styles from './ShipmentForm.module.css'
 import type { Carrier } from '../../../domain/Carrier'
 
-export type ShipmentField = 'customer' | 'address' | 'locality' | 'product' | 'carrierId' | 'estimatedDate'
+export type ShipmentField = 'carrierId' | 'estimatedDate'
 
 type ShipmentFormProps = {
   shipment: Shipment
@@ -35,30 +35,23 @@ export function ShipmentForm({ shipment, carriers, errors, cancelTo, onChange, o
         <TextField 
           label="Cliente" 
           value={shipment.customer}
-          onChange={(e) => onChange('customer', e.target.value)}
-          error={Boolean(getFieldError(errors, 'customer'))}
-          helperText={getFieldError(errors, 'customer')}
+          slotProps={{input: {readOnly: true}}}
         />
         <TextField
           label="Dirección" 
           value={shipment.address}
-          onChange={(e) => onChange('address', e.target.value)}
-          error={Boolean(getFieldError(errors, 'address'))}
-          helperText={getFieldError(errors, 'address')}
+          slotProps={{input: {readOnly: true}}}
+
         />
         <TextField
           label="Localidad" 
           value={shipment.locality}
-          onChange={(e) => onChange('locality', e.target.value)}
-          error={Boolean(getFieldError(errors, 'locality'))}
-          helperText={getFieldError(errors, 'locality')}
+          slotProps={{input: {readOnly: true}}}
         />
         <TextField
           label="Producto" 
           value={shipment.product}
-          onChange={(e) => onChange('product', e.target.value)}
-          error={Boolean(getFieldError(errors, 'product'))}
-          helperText={getFieldError(errors, 'product')} 
+          slotProps={{input: {readOnly: true}}}
         />
         <TextField
           select 
