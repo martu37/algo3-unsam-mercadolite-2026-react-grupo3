@@ -3,5 +3,6 @@ export type Order = {
   trackingNumber: string
   customer: string
   destination: string
+  address: string
   product: string
 }

@@ -33,25 +33,16 @@ export class Shipment {
 
 
   static fromOrder(order: Order, carrierId = 0): Shipment {
-    const { address, locality } = Shipment.splitDestination(order.destination)
     return Object.assign(new Shipment(), {
       trackingNumber: order.trackingNumber,
       customer: order.customer,
-      address,
-      locality,
+      locality: order.destination,
+      address: order.address,
       product: order.product,
       carrierId,
     })
   }
 
-  private static splitDestination (destination: string): { address: string; locality: string } {
-    const separator = destination.lastIndexOf(', ')
-    if (separator < 0) return { address: '', locality: destination }
-    return {
-      address: destination.slice(0, separator),
-      locality: destination.slice(separator + 2),
-    }
-  }
 
 
   static fromJSON(json: ShipmentJSON): Shipment {
@@ -71,10 +62,6 @@ export class Shipment {
 
   toJSON() {
     return {
-      client: this.customer.trim(),
-      destination: this.locality.trim(),
-      address: this.address.trim(),
-      product: this.product.trim(),
       carrierId: this.carrierId,
       arrivalDate: this.estimatedDate,
     }
@@ -83,18 +70,6 @@ export class Shipment {
 
   validate(originalDate = ''): ValidationError[] {
     const errors: ValidationError[] = []
-    if (!this.customer.trim()) {
-      errors.push({ field: 'customer', message: 'Ingresa el cliente'})
-    }
-    if (!this.address.trim()) {
-      errors.push({ field: 'address', message: 'Ingresa la direccion' })
-    }
-    if (!this.locality.trim()) {
-      errors.push({ field: 'locality', message: 'Ingresa la localidad' })
-    }
-    if (!this.product.trim()) {
-      errors.push({ field: 'product', message: 'Ingresa el producto' })
-    }
     if (!this.carrierId) {
       errors.push({ field: 'carrierId', message: 'Elegí un transportista' })
     }
