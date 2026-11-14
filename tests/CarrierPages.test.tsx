@@ -133,13 +133,12 @@ test('confirming deletion removes only the chosen carrier', async () => {
   expect(screen.queryByText('Cruz del Sur')).toBeNull()
 })
 
-test('keeps the edit link for each carrier', async () => {
+test('opens the edit form for a carrier', async () => {
   renderAt('/transportistas')
   const row = await rowOf('Cruz del Sur')
 
-  expect(
-    within(row).getByRole('link', { name: 'Editar' }).getAttribute('href'),
-  ).toBe('/transportistas/5/editar')
+  await userEvent.click(within(row).getByRole('button', { name: 'Editar' }))
+  expect(await screen.findByText('Editar transportista')).toBeTruthy()
 })
 
 test('shows the carriers empty message across its five columns', async () => {

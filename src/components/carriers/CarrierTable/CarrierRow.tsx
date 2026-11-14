@@ -1,7 +1,6 @@
 import Button from '@mui/material/Button'
 import TableCell from '@mui/material/TableCell'
 import TableRow from '@mui/material/TableRow'
-import { Link } from 'react-router'
 import type { Carrier } from '../../../domain/Carrier'
 import { CarrierStatusChip } from '../CarrierStatusChip/CarrierStatusChip'
 import styles from './CarrierRow.module.css'
@@ -9,9 +8,10 @@ import styles from './CarrierRow.module.css'
 type CarrierRowProps = {
   carrier: Carrier
   onDelete: (carrier: Carrier) => void
+  onEdit: (carrier: Carrier) => void
 }
 
-export function CarrierRow({ carrier, onDelete }: CarrierRowProps) {
+export function CarrierRow({ carrier, onDelete, onEdit }: CarrierRowProps) {
   return (
     <TableRow hover>
       <TableCell className={styles.name}>{carrier.name}</TableCell>
@@ -22,8 +22,7 @@ export function CarrierRow({ carrier, onDelete }: CarrierRowProps) {
       </TableCell>
       <TableCell align="right">
         <Button
-          component={Link}
-          to={`/transportistas/${carrier.id}/editar`}
+          onClick={() => onEdit(carrier)}
           size="small"
           className={styles.action}
         >

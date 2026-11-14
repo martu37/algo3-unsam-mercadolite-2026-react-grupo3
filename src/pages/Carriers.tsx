@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useOnInit } from '../hooks/useOnInit'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { CarrierTable } from '../components/carriers/CarrierTable/CarrierTable'
 import { ConfirmDialog } from '../components/ui/ConfirmDialog/ConfirmDialog'
 import { PageTitle } from '../components/ui/PageTitle/PageTitle'
@@ -12,6 +12,7 @@ import { getErrorMessage } from '../utils/errorHandling'
 import styles from './Carriers.module.css'
 
 export function Carriers() {
+  const navigate = useNavigate()
   const [carriers, setCarriers] = useState<Carrier[]>([])
   const [toDelete, setToDelete] = useState<Carrier | null>(null)
   const [error, setError] = useState('')
@@ -36,6 +37,8 @@ export function Carriers() {
     }
   }
 
+  const handleEdit = (carrier: Carrier) => navigate(`/transportistas/${carrier.id}/editar`)
+
   return (
     <>
       <PageTitle
@@ -58,7 +61,7 @@ export function Carriers() {
         </Alert>
       )}
 
-      <CarrierTable carriers={carriers} onDelete={setToDelete} />
+      <CarrierTable carriers={carriers} onDelete={setToDelete} onEdit={handleEdit} />
 
       <ConfirmDialog
         open={toDelete !== null}

@@ -2,7 +2,6 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import TableCell from '@mui/material/TableCell'
 import TableRow from '@mui/material/TableRow'
-import { Link } from 'react-router'
 import type { Shipment } from '../../../domain/Shipment'
 import { formatDate } from '../../../utils/dates'
 import { ShipmentStatusChip } from '../ShipmentStatusChip/ShipmentStatusChip'
@@ -12,12 +11,16 @@ type ShipmentRowProps = {
   shipment: Shipment
   carrierName: string
   onDeliver: (shipment: Shipment) => void
+  onView: (shipment: Shipment) => void
+  onEdit: (shipment: Shipment) => void
 }
 
 export function ShipmentRow({
   shipment,
   carrierName,
   onDeliver,
+  onView,
+  onEdit,
 }: ShipmentRowProps) {
   return (
     <TableRow hover>
@@ -34,16 +37,14 @@ export function ShipmentRow({
       <TableCell align="right">
         <Box className={styles.links}>
           <Button
-            component={Link}
-            to={`/envios/${shipment.id}`}
+            onClick={() => onView(shipment)}
             size="small"
             className={styles.link}
           >
             Ver
           </Button>
           <Button
-            component={Link}
-            to={`/envios/${shipment.id}/editar`}
+            onClick={() => onEdit(shipment)}
             size="small"
             className={styles.link}
           >
