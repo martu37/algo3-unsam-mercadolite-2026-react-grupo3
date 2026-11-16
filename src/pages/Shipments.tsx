@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import Alert from '@mui/material/Alert'
 import MenuItem from '@mui/material/MenuItem'
 import Pagination from '@mui/material/Pagination'
@@ -20,6 +21,7 @@ import { getErrorMessage } from '../utils/errorHandling'
 const EMPTY_PAGE: Page<Shipment> = { items: [], page: 1, totalPages: 1 }
 
 export function Shipments() {
+  const navigate = useNavigate()
   const [shipmentPage, setShipmentPage] = useState(EMPTY_PAGE)
   const [carriers, setCarriers] = useState<Carrier[]>([])
   const [page, setPage] = useState(1)
@@ -74,6 +76,10 @@ export function Shipments() {
     loadPage(value, search, status)
   }
 
+  const handleView = (shipment: Shipment) => navigate(`/envios/${shipment.id}`)
+  const handleEdit = (shipment: Shipment) =>
+    navigate(`/envios/${shipment.id}/editar`)
+
   const handleDeliver = async (shipment: Shipment) => {
     try {
       const delivered = await shipmentService.deliver(shipment.id)
@@ -122,7 +128,10 @@ export function Shipments() {
       <ShipmentTable
         shipments={shipmentPage.items}
         carriers={carriers}
+        onView={handleView}
+        onEdit={handleEdit}
         onDeliver={handleDeliver}
+
         footer={
           <Pagination
             count={shipmentPage.totalPages}

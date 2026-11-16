@@ -10,6 +10,8 @@ import { createShipmentsFixture } from './fixtures/shipments'
 const renderShipmentRow = (
   shipment: Shipment,
   onDeliver: (shipment: Shipment) => void,
+  onView = vi.fn(),
+  onEdit = vi.fn(),
 ) =>
   render(
     <MemoryRouter>
@@ -19,6 +21,8 @@ const renderShipmentRow = (
             shipment={shipment}
             carrierName="Andreani"
             onDeliver={onDeliver}
+            onView={onView}
+            onEdit={onEdit}
           />
         </TableBody>
       </Table>
@@ -40,18 +44,18 @@ test.each(['En camino', 'Demorado'] as const)(
   },
 )
 
-test('hides delivery for a delivered shipment and keeps its view and edit links', () => {
+test('hides delivery for a delivered shipment and notifies view and edit', async () => {
   const [shipment] = createShipmentsFixture()
   shipment.status = 'Entregado'
   const onDeliver = vi.fn()
-  renderShipmentRow(shipment, onDeliver)
+  const onView = vi.fn()
+  const onEdit = vi.fn()
+  renderShipmentRow(shipment, onDeliver, onView, onEdit)
 
   expect(screen.queryByRole('button', { name: 'Entregar' })).toBeNull()
   expect(onDeliver).not.toHaveBeenCalled()
-  expect(screen.getByRole('link', { name: 'Ver' }).getAttribute('href')).toBe(
-    `/envios/${shipment.id}`,
-  )
-  expect(screen.getByRole('link', { name: 'Editar' }).getAttribute('href')).toBe(
-    `/envios/${shipment.id}/editar`,
-  )
+  await userEvent.click(screen.getByRole('button', { name: 'Ver' }))
+  expect(onView).toHaveBeenCalledWith(shipment)
+  await userEvent.click(screen.getByRole('button', { name: 'Editar' }))
+  expect(onEdit).toHaveBeenCalledWith(shipment)
 })

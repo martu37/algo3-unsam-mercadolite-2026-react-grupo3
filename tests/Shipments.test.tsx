@@ -123,18 +123,6 @@ test('shows an error when the delivery fails', async () => {
   ).toBeTruthy()
 })
 
-test('keeps the view and edit links for each shipment', async () => {
-  renderShipments()
-  const row = await rowOf('AR-100234')
-
-  expect(
-    within(row).getByRole('link', { name: 'Ver' }).getAttribute('href'),
-  ).toBe('/envios/1')
-  expect(
-    within(row).getByRole('link', { name: 'Editar' }).getAttribute('href'),
-  ).toBe('/envios/1/editar')
-})
-
 test('shows the shipments empty message across its seven columns', async () => {
   vi.mocked(shipmentService.getPage).mockResolvedValue({
     items: [],

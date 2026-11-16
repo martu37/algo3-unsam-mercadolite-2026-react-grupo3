@@ -8,6 +8,8 @@ type ShipmentTableProps = {
   shipments: Shipment[]
   carriers: Carrier[]
   onDeliver: (shipment: Shipment) => void
+  onView: (shipment: Shipment) => void
+  onEdit: (shipment: Shipment) => void
   footer?: ReactNode
 }
 
@@ -25,6 +27,8 @@ export function ShipmentTable({
   shipments,
   carriers,
   onDeliver,
+  onView,
+  onEdit,
   footer,
 }: ShipmentTableProps) {
   return (
@@ -41,6 +45,8 @@ export function ShipmentTable({
               ?.name ?? '-'
           }
           onDeliver={onDeliver}
+          onView={onView}
+          onEdit={onEdit}
         />
       )}
     />
