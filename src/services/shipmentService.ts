@@ -32,7 +32,7 @@ class ShipmentService {
         undefined,
       },
     })
-    return { ...data, items: data.items.map(Shipment.fromJSON)}
+    return { ...data, content: data.content.map(Shipment.fromJSON)}
   }
 
   async getById(id: number): Promise<Shipment> {
