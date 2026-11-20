@@ -11,14 +11,14 @@ import type { Carrier } from '../domain/Carrier'
 import type { Page } from '../domain/Page'
 import type { Shipment, ShipmentStatus } from '../domain/Shipment'
 import { carrierService } from '../services/carrierService'
-import { shipmentService } from '../services/shipmentService'
+import { PAGE_SIZE, shipmentService } from '../services/shipmentService'
 import styles from './Shipments.module.css'
 import { useOnInit } from '../hooks/useOnInit'
 import { statusService } from '../services/statusService'
 import type { Status } from '../domain/Status'
 import { getErrorMessage } from '../utils/errorHandling'
 
-const EMPTY_PAGE: Page<Shipment> = { items: [], page: 1, totalPages: 1 }
+const EMPTY_PAGE: Page<Shipment> = { content: [], page: 1, size: PAGE_SIZE, totalElements: 0, totalPages: 1 }
 
 export function Shipments() {
   const navigate = useNavigate()
@@ -85,7 +85,7 @@ export function Shipments() {
       const delivered = await shipmentService.deliver(shipment.id)
       setShipmentPage({
         ...shipmentPage,
-        items: shipmentPage.items.map((item) =>
+        content: shipmentPage.content.map((item) =>
           item.id === delivered.id ? delivered : item,
         ),
       })
@@ -126,7 +126,7 @@ export function Shipments() {
       )}
 
       <ShipmentTable
-        shipments={shipmentPage.items}
+        shipments={shipmentPage.content}
         carriers={carriers}
         onView={handleView}
         onEdit={handleEdit}

@@ -16,15 +16,15 @@ test('returns at most 10 shipments per page', async () => {
   const firstPage = await shipmentService.getPage()
   const secondPage = await shipmentService.getPage({ page: 2 })
 
-  expect(firstPage.items).toHaveLength(10)
+  expect(firstPage.content).toHaveLength(10)
   expect(firstPage.totalPages).toBe(2)
-  expect(secondPage.items).toHaveLength(4)
+  expect(secondPage.content).toHaveLength(4)
 })
 
 test('marks as delayed the shipments whose estimated date has passed', async () => {
-  const { items } = await shipmentService.getPage({ status: 'Demorado' })
+  const { content } = await shipmentService.getPage({ status: 'Demorado' })
 
-  expect(items.map((shipment) => shipment.trackingNumber)).toEqual([
+  expect(content.map((shipment) => shipment.trackingNumber)).toEqual([
     'AR-100236',
     'AR-100240',
     'AR-100244',
@@ -33,12 +33,12 @@ test('marks as delayed the shipments whose estimated date has passed', async () 
 })
 
 test('filters by search and status at the same time', async () => {
-  const { items } = await shipmentService.getPage({
+  const { content } = await shipmentService.getPage({
     search: 'sofia',
     status: 'Entregado',
   })
 
-  expect(items.map((shipment) => shipment.customer)).toEqual(['Sofía Ramírez'])
+  expect(content.map((shipment) => shipment.customer)).toEqual(['Sofía Ramírez'])
 })
 
 test('delivering a shipment sets today as the delivered date', async () => {
