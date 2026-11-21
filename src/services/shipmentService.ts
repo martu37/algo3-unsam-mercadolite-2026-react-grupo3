@@ -2,6 +2,7 @@ import axios from 'axios'
 import type { Page } from '../domain/Page'
 import { Shipment, type ShipmentJSON, type ShipmentStatus } from '../domain/Shipment'
 import { REST_SERVER_URL } from './constants'
+import { Status, type StatusJSON } from '../domain/Status'
 
 export const PAGE_SIZE = 10
 
@@ -38,6 +39,11 @@ class ShipmentService {
   async getById(id: number): Promise<Shipment> {
     const { data } = await axios.get<ShipmentJSON>(`${REST_SERVER_URL}/envios/${id}`)
     return Shipment.fromJSON(data)
+  }
+
+  async getStatuses(): Promise<Status[]> {
+    const {data} = await axios.get<StatusJSON[]>(`${REST_SERVER_URL}/envios/estados`)
+    return data.map((status) => Status.fromJson(status))
   }
 
   async createFromOrder(

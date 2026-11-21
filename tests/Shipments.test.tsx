@@ -7,7 +7,6 @@ import { render, screen, within } from '@testing-library/react'
   import { carrierService } from '../src/services/carrierService'
   import { shipmentService } from '../src/services/shipmentService'
   import { Status } from '../src/domain/Status'
-  import { statusService } from '../src/services/statusService'
   import { createShipmentsFixture } from './fixtures/shipments'
 
   const renderShipments = () =>
@@ -32,7 +31,7 @@ import { render, screen, within } from '@testing-library/react'
       totalElements: 14,
       totalPages: 2,
     })
-    vi.spyOn(statusService, 'getAll').mockResolvedValue([
+    vi.spyOn(shipmentService, 'getStatuses').mockResolvedValue([
       Status.fromJson({ value: 'IN_TRANSIT', description: 'En camino' }),
       Status.fromJson({ value: 'DELAYED', description: 'Demorado' }),
       Status.fromJson({ value: 'DELIVERED', description: 'Entregado' }),

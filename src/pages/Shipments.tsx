@@ -14,7 +14,6 @@ import { carrierService } from '../services/carrierService'
 import { PAGE_SIZE, shipmentService } from '../services/shipmentService'
 import styles from './Shipments.module.css'
 import { useOnInit } from '../hooks/useOnInit'
-import { statusService } from '../services/statusService'
 import type { Status } from '../domain/Status'
 import { getErrorMessage } from '../utils/errorHandling'
 
@@ -52,7 +51,7 @@ export function Shipments() {
   useOnInit(async () => {
     try {
       setCarriers(await carrierService.getAll())
-      setStatuses(await statusService.getAll())
+      setStatuses(await shipmentService.getStatuses())
     } catch (e) {
       setError(getErrorMessage(e))
     }
