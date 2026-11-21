@@ -79,15 +79,10 @@ export function Shipments() {
   const handleEdit = (shipment: Shipment) =>
     navigate(`/envios/${shipment.id}/editar`)
 
-  const handleDeliver = async (shipment: Shipment) => {
+    const handleDeliver = async (shipment: Shipment) => {
     try {
-      const delivered = await shipmentService.deliver(shipment.id)
-      setShipmentPage({
-        ...shipmentPage,
-        content: shipmentPage.content.map((item) =>
-          item.id === delivered.id ? delivered : item,
-        ),
-      })
+      await shipmentService.deliver(shipment.id)
+      await loadPage(page, search, status)
     } catch (e) {
       setError(getErrorMessage(e))
     }

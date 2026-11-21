@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, waitFor } from '@testing-library/react'
   import userEvent from '@testing-library/user-event'
   import { MemoryRouter } from 'react-router'
   import { Shipment } from '../src/domain/Shipment'
@@ -97,7 +97,7 @@ import { render, screen, within } from '@testing-library/react'
     })
   })
 
-  test('delivering a shipment updates its status and hides the button', async () => {
+    test('delivering a shipment reloads the page with the current filters', async () => {
     vi.spyOn(shipmentService, 'deliver').mockResolvedValue(
       Object.assign(new Shipment(), shipments[1], {
         status: 'Entregado',
@@ -109,8 +109,8 @@ import { render, screen, within } from '@testing-library/react'
 
     await userEvent.click(within(row).getByRole('button', { name: 'Entregar' }))
 
-    expect(await within(row).findByText('Entregado')).toBeTruthy()
-    expect(within(row).queryByRole('button', { name: 'Entregar' })).toBeNull()
+    await waitFor(() => expect(shipmentService.getPage).toHaveBeenCalledTimes(2))
+    expect(shipmentService.getPage).toHaveBeenLastCalledWith({ page: 1, search: '', status: undefined })
     expect(shipmentService.deliver).toHaveBeenCalledWith(shipments[1].id)
   })
 
