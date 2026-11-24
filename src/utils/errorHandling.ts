@@ -10,7 +10,7 @@ export const getErrorMessage = (error: unknown) => {
   let errorMessage = DEFAULT_ERROR_MESSAGE
 
   if (error instanceof Error) {
-    errorMessage = error.message
+    errorMessage = error.message || DEFAULT_ERROR_MESSAGE
   }
   if (error instanceof AxiosError) {
     const status = error.response?.status ?? error.status ?? 0
