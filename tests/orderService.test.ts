@@ -1,23 +1,45 @@
+import axios from 'axios'
+import { ordersFixture } from './fixtures/orders'
 import { orderService } from '../src/services/orderService'
 
-test('returns every pending order when there is no search', async () => {
-  expect(await orderService.getPending()).toHaveLength(6)
+afterEach(() => {
+  vi.restoreAllMocks()
 })
 
-test('filters by customer ignoring case and accents', async () => {
+test('gets the pending orders without a search', async() => {
+  const getMock = vi
+  .spyOn(axios, 'get')
+  .mockResolvedValueOnce({data: ordersFixture})
+
+  const orders = await orderService.getPending()
+
+  expect(getMock).toHaveBeenCalledWith('http://localhost:9000/pedidos', {params: {searchParam: undefined},})
+
+  expect(orders).toHaveLength(6)
+})
+
+test('sends the search to the backend', async () => {
+  const getMock = vi.spyOn(axios, 'get').mockResolvedValueOnce({ data: [ordersFixture[0]] })
+
   const orders = await orderService.getPending('rocio')
 
-  expect(orders.map((order) => order.customer)).toEqual(['Rocío Benítez'])
+  expect(getMock).toHaveBeenCalledWith('http://localhost:9000/pedidos', {
+    params: { searchParam: 'rocio' },
+  })
+  expect(orders[0].customer).toBe('Rocío Benítez')
 })
 
-test('filters by tracking number', async () => {
-  const orders = await orderService.getPending('100263')
+test('gets an order by id', async () => {
+  const getMock = vi.spyOn(axios, 'get').mockResolvedValueOnce({ data: ordersFixture[2] })
 
-  expect(orders.map((order) => order.customer)).toEqual(['Gonzalo Ríos'])
+  const order = await orderService.getById(3)
+
+  expect(getMock).toHaveBeenCalledWith('http://localhost:9000/pedidos/3')
+  expect(order.customer).toBe('Florencia Ibáñez')
 })
 
-test('fails when the order does not exist', async () => {
-  await expect(orderService.getById(999)).rejects.toThrow(
-    'No se encontró el pedido',
-  )
+test('fails when the backend does not find the order', async () => {
+  vi.spyOn(axios, 'get').mockRejectedValueOnce(new Error('Request failed with status code 404'))
+
+  await expect(orderService.getById(999)).rejects.toThrow('404')
 })
