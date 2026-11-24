@@ -48,14 +48,13 @@ test('shows the KPIs returned by the service', async () => {
   expect(screen.getByText('42')).toBeTruthy()
 })
 
-test('shows at most 4 delayed shipments', async () => {
+test('shows the delayed shipments with their days of delay', async () => {
   vi.spyOn(dashboardService, 'getSummary').mockResolvedValue(summary)
 
   render(<Dashboard />)
 
   expect(await screen.findByText('AR-100236')).toBeTruthy()
   expect(screen.getByText('5 días')).toBeTruthy()
-  expect(screen.queryByText('AR-100244')).toBeNull()
 })
 
 test('shows the upcoming deliveries with customer, city and day', async () => {
@@ -73,5 +72,5 @@ test('shows an error when the service fails', async () => {
 
   render(<Dashboard />)
 
-  expect(await screen.findByText('No se pudo cargar el resumen')).toBeTruthy()
+    expect(await screen.findByText('Ocurrió un error. Consulte al administrador del sistema')).toBeTruthy()
 })

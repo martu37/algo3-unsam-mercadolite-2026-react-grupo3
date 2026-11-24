@@ -15,11 +15,6 @@ const summary = {
       { trackingNumber: 'AR-100235', customer: 'Lucía Fernández', city: 'Rosario, Santa Fe', estimatedDate: '2026-11-04' },
     ],
   }
-
-const respondWith = (body: unknown, status = 200) => 
-  vi
-    .spyOn(globalThis, 'fetch')
-    .mockResolvedValue(new Response(JSON.stringify(body), {status}))
   
 afterEach(()=> {
   vi.restoreAllMocks()
